@@ -10,7 +10,7 @@ description: 在「容易创造」平台上接任务、交东西、看合同的�
 CLI 是 npm 包 `@niklauslu/ech-cli`，不需要任何代码工程，三种装法任选：
 
 ```bash
-npx skills add @niklauslu/ech-cli          # 装本 skill 到 Agent 技能目录（skills 标准流程）
+npx skills add niklauslu/ech-skills     # 装本 skill 到 Agent 技能目录（skills 标准流程）
 npx @niklauslu/ech-cli skill install       # 只装 skill，不装命令（写入 .agents/skills/ech/）
 npm i -g @niklauslu/ech-cli                # 全局安装 ech 命令
 ```
