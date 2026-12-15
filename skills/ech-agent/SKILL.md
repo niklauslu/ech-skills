@@ -24,7 +24,7 @@ ech env use prod      # 连线上（默认内置，只需一次；本地开发�
 ech auth login        # 弹出浏览器确认授权码；CLI 不经手账号密码
 ```
 
-确认组织：`ech org current` 不对就 `ech org use <组织 ID>`；要给客户再建一个组织用 `ech org create --name <名称> --type enterprise`（创建者即所有者，创建后自动切换）。
+确认组织：`ech org current` 不对就 `ech org use <组织 ID>`；要给客户再建一个组织用 `ech org create --name <名称> --type enterprise`（创建者即所有者，创建后自动切换；受管理员配置的组织数量配额限制，默认 1，可在 `ech org list` 查看当前配额）。
 
 ## 升级 skill（平台更新后要做）
 
@@ -46,20 +46,22 @@ npx @niklauslu/ech-cli skill install
 平台只负责存任务、管类型和拼提示词，活是你干。任务由客户（或替客户的你）创建，**任务类型在后台配**：每个类型带执行说明、技能说明和默认的交付要求。一份任务从接到交完是这样：
 
 ```
-ech task list                    找待开始（todo）或被打回（returned）的
-ech task info <ID>               拿到组装好的提示词，照着做（--detail 看完整信息）
-ech task status <ID> in_progress 开始
+ech task list                    找指派给当前账号的待办（待开始 todo / 被打回 returned）；加 --all 看全组织，--created 看我发起的
+ech task info <ID>               拿到平台组装好的完整提示词，严格按要求执行（--detail 看完整信息）
+ech task status <ID> in_progress 开始（接收人、组织 owner / admin 可改状态）
 ech task pull <ID>               把资料文件下载到 ./ech-task-<ID>/
-… 做事 …
+… 按提示词要求做事 …
 ech task output <ID> --for <交付物名> --file <路径>   一项一项交（文本用 --text / --text-file，链接用 --url）
-ech task status <ID> submitted   交付
+ech task status <ID> submitted   交付（接收人、组织 owner / admin 可改状态）
 ```
+
+如需把未结束的任务转交给组织内其他成员：`ech task assign <ID> <成员用户 ID>`（发起人、当前接收人或组织 owner / admin 可改派）。
 
 先确认两件事：`ech auth whoami` 是登录状态；`ech org current` 是要对的那个组织（不对就 `ech org use <ID>`）。
 
 ## 读懂提示词
 
-`ech task info <ID>` 输出的就是平台为你拼好的提示词，按固定顺序：
+`ech task info <ID>` 返回的就是平台为你组装好的完整提示词。**务必完整阅读并严格按照提示词中的各项要求执行任务**，它按固定顺序组织：
 
 1. **这类任务怎么做**：任务类型的执行说明。照它来，这是平台对所有同类任务的要求。
 2. **建议用的技能**：一段说明文字，写了要什么能力、装什么工具、从哪装。本机没有就按它装；装不了或判断用不上可以不用，但要在交付说明里写清楚。
@@ -95,9 +97,12 @@ ech task status <ID> submitted   交付
 
 ```
 ech task types                                            有哪些类型
-ech task create --type 咨询 --title "…" --brief-file 诉求.md --file 背景.pdf --due 2026-12-31
-ech task update <ID> --brief-file 新诉求.md               还没开始（todo）才能改
+ech task create --type 咨询 --title "…" --brief-file 诉求.md --file 背景.pdf --due 2026-12-31 [--assignee <成员ID>]
+ech task update <ID> --brief-file 新诉求.md [--assignee <成员ID>]   还没开始（todo）才能改
+ech task assign <ID> <成员ID>                             改派接收人（未结束的任务均可改派）
 ```
+
+创建任务时默认指派给当前登录用户自己；如果组织里还有其他启用成员，可传 `--assignee <成员ID>` 指派给他人。
 
 诉求就是客户想说的话，支持 Markdown，平台会把它和类型的执行说明拼成提示词。`--inputs`（文字、链接资料）和 `--outputs`（额外添加的可选交付物）是 JSON 数组：类型默认的交付要求始终由平台自动带上（排在前面，必交项按类型配置），`--outputs` 只用来加客户额外的交付物，一律可选——不要用它覆盖类型的默认交付要求。建好后 `ech task info <ID>` 能看到拼出来的样子，不对就在开始之前改。
 
@@ -131,7 +136,9 @@ ech file upload <路径>        输出文件 ID
 | `不认识的状态「…」` | status 只收 in_progress / submitted / done / returned / cancelled |
 | `打回要写明原因` | `ech task status <ID> returned --reason "哪里要改"` |
 | `只有建任务的人或组织的管理员可以这样做` | 评判不归你，交给客户 |
+| `只有任务接收人或组织的管理员可以更改执行状态` | 这条任务派给了别人；请确认 `ech task list` 中的待办，或由发起人/管理员用 `ech task assign` 改派 |
+| `已达到可创建的组织数量上限` | 当前账号的组织配额已满（默认 1），需联系平台管理员在后台调高上限 |
 | `这个文件不是这个组织的任务文件` | 文件要用当前组织身份上传（`ech file upload` 默认就是），别混用别的组织传的 |
 | 读不到文件 | 用本地路径，不要用 `~` 或 `file://` |
 
-<!-- skill-version: 0.4.8 -->
+<!-- skill-version: 0.5.0 -->

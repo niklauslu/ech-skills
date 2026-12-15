@@ -37,9 +37,9 @@ JSON
 | 命令 | 对应后台功能 |
 | --- | --- |
 | `ech auth whoami / logout` | 当前身份、退出 |
-| `ech org list / current / use <id> / show / rename / member` | 客户前台的组织查看、切换、成员管理 |
+| `ech org list / current / use <id> / show / create / rename / member` | 客户前台的组织查看、切换、自助创建（受用户配额限制，默认 1，list 中展示当前配额）与成员管理 |
 | `ech org invitation list / create <邮箱> / resend <ID> / revoke <ID>` | 组织邀请：邀请别人加入当前组织（默认组织，可用 `--org` 指定），接受后对方成为成员 |
-| `ech admin user list / create` | 后台用户页（编辑与停用目前只在后台页面做） |
+| `ech admin user list / show <ID> / create / update <ID>` | 后台用户页。支持 `--max-orgs <1-99>` 配置用户可建组织数量上限（默认 1，不含不限额）；`show` 展示已拥有组织数与 AI 关联账号 |
 | `ech admin invitation list / create / resend / revoke` | 后台邀请页（按邮箱发邀请；需要 Cloudflare 邮件已配置才能真发） |
 | `ech admin org list`（及类型、成员、状态） | 后台组织页。类型用 `--type personal|enterprise|other`，默认 enterprise |
 | `ech admin log list` | 后台日志页（只读） |
@@ -54,7 +54,7 @@ JSON
 | `ech admin contract list / get / create / update / activate / complete / terminate / void / deliver` | 后台「合同」页。`create` 的明细用 `--items` 传 JSON 数组；生效时积分自动入池。`update` 只改草稿，只传要改的项，`--items` 给了就整份替换明细；`void` 废弃没生效的草稿 |
 | `ech admin credits show <组织 ID>` / `adjust <组织 ID> <数量> --note <原因>` | 后台组织详情里的积分：查看与调整 |
 | `ech contract list / show <ID> / doc <ID> [--dir]` | 前台「合同」应用（默认应用，0.3）：本组织的合同与文档，只读 |
-| `ech task list / types / create / info <ID> [--detail] / update <ID> / status <ID> <状态> / pull / output / comment` | 前台「任务」应用（默认应用，0.3）：给 Agent 的任务。`info` 默认只输出拼好的提示词（`--detail` 看完整信息）；`status` 收 in_progress / submitted / done / returned / cancelled（returned 要 `--reason`）；`output` 用 `--for <交付物名>` 加 `--file`、`--text`（或 `--text-file`）或 `--url` 三选一来交交付物；`create / update` 的 `--outputs` 是额外添加的可选交付物（类型默认交付要求自动带上）。评判（done / returned / cancelled）只有建任务的人或组织管理员能做 |
+| `ech task list [--all\|--created\|--assignee <ID>] / types / create [--assignee <ID>] / info <ID> [--detail] / update <ID> / assign <ID> <成员ID> / status <ID> <状态> / pull / output / comment` | 前台「任务」功能：给 Agent 的任务。`list` 默认只列指派给当前用户的待办（加 `--all` 看全组织、`--created` 看我发起的）；`create` 默认指派给自己，可 `--assignee` 派给组织其他启用成员，`assign` 支持未结束任务改派；`info` 默认输出平台组装好的完整提示词（`--detail` 看完整信息）；执行状态流转（`in_progress` / `output` / `submitted`）限接收人或组织 owner/admin；评判（`done` / `returned` / `cancelled`）限发起人或组织 owner/admin |
 | `ech file upload <路径>` | 三步上传，输出文件 ID（默认当作当前组织的任务文件） |
 | `ech admin task-type list / create / update / delete` | 后台任务页「类型」页签：执行说明（`--guide-file`）、技能说明（`--skills-file`，Markdown）、诉求模板、默认交付要求（`--outputs`，新建必须带且至少一项必交文本交付物，如 `交付说明`）。默认的「咨询」不能删 |
 | `ech admin task list / get` | 后台任务页「记录」页签：**只读**，后台不建任务、不评判 |
