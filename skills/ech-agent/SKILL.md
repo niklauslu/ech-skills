@@ -11,8 +11,8 @@ CLI 是 npm 包 `@niklauslu/ech-cli`，不需要任何代码工程，三种装�
 
 ```bash
 npx skills add niklauslu/ech-skills     # 装本 skill 到 Agent 技能目录（skills 标准流程）
-npx @niklauslu/ech-cli skill install       # 只装 skill，不装命令（写入 .agents/skills/ech/）
-npm i -g @niklauslu/ech-cli                # 全局安装 ech 命令
+npx @niklauslu/ech-cli skill install    # 只装 skill，不装命令（写入 .agents/skills/ech-agent/）
+npm i -g @niklauslu/ech-cli             # 全局安装 ech 命令
 ```
 
 没装命令时，所有 `ech` 开头的命令都可以用 `npx @niklauslu/ech-cli <命令>` 代替（比如 `npx @niklauslu/ech-cli task list`）。
@@ -24,7 +24,18 @@ ech env use prod      # 连线上（默认内置，只需一次；本地开发�
 ech auth login        # 弹出浏览器确认授权码；CLI 不经手账号密码
 ```
 
-确认组织：`ech org current` 不对就 `ech org use <组织 ID>`。
+确认组织：`ech org current` 不对就 `ech org use <组织 ID>`；要给客户再建一个组织用 `ech org create --name <名称> --type enterprise`（创建者即所有者，创建后自动切换）。
+
+## 升级 skill（平台更新后要做）
+
+skill 与 CLI 同版本发布。判断要不要升级：本文件末尾有 `skill-version:` 标记，和 `npm view @niklauslu/ech-cli version` 的最新版对比，不一致就升级：
+
+```bash
+npx skills add niklauslu/ech-skills       # 重跑同一条命令即覆盖更新（两条安装路径都一样）
+npx @niklauslu/ech-cli skill install
+```
+
+装完重启会话加载新版；`ech --version` 应等于最新版本。不要凭旧记忆行事——升级后重读本文件。
 
 这份 skill 只讲客户侧（任务、合同、文件）。`ech admin …` 是平台运营命令，需要管理员角色，客户账号调用会被拒绝——Agent 不要去试。
 
@@ -122,3 +133,5 @@ ech file upload <路径>        输出文件 ID
 | `只有建任务的人或组织的管理员可以这样做` | 评判不归你，交给客户 |
 | `这个文件不是这个组织的任务文件` | 文件要用当前组织身份上传（`ech file upload` 默认就是），别混用别的组织传的 |
 | 读不到文件 | 用本地路径，不要用 `~` 或 `file://` |
+
+<!-- skill-version: 0.4.7 -->
