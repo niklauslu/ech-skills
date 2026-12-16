@@ -23,8 +23,8 @@ ech admin ai provider delete <ID>     # 先删掉或迁走渠道下的模型
 ```
 ech admin ai model list
 ech admin ai model create --provider <渠道ID> --code <标识> --upstream <上游模型名> --name <名称> \
-    --kind image|video --capabilities '<JSON>' --cost <单次积分>
-ech admin ai model update <ID> [--upstream --name --cost --capabilities '<JSON>' --status enabled|disabled]
+    --kind image|video --capabilities '<JSON>' [--cost <固定单次积分>] [--pricing '<JSON>'] [--description "..."] [--sort-order 10]
+ech admin ai model update <ID> [--upstream --name --description --cost --pricing '<JSON>' --capabilities '<JSON>' --sort-order --status enabled|disabled]
 ech admin ai model delete <ID>        # 已有创作记录的只能停用
 ```
 
@@ -33,16 +33,36 @@ ech admin ai model delete <ID>        # 已有创作记录的只能停用
 ```json
 {
   "modes": ["text_to_image", "image_to_image"],
-  "aspectRatios": ["1:1", "16:9", "9:16"],
-  "resolutions": ["720p", "1080p"],
-  "durations": [4, 6, 8],
-  "maxReferenceImages": 1,
-  "supportsNegativePrompt": false
+  "aspectRatios": ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9"],
+  "resolutions": ["1K", "2K", "4K"],
+  "durations": [],
+  "maxReferenceImages": 14,
+  "supportsNegativePrompt": false,
+  "extraParams": [
+    {
+      "key": "background",
+      "label": "背景模式",
+      "type": "select",
+      "options": [
+        { "value": "AUTO", "label": "自动" },
+        { "value": "OPAQUE", "label": "不透明" },
+        { "value": "TRANSPARENT", "label": "透明底 PNG" }
+      ],
+      "defaultValue": "AUTO",
+      "advanced": false
+    }
+  ]
 }
 ```
 
-- **`cost`（cost_credits）就是单次生成的积分单价**（可设 0 供免费体验）——D11 已定扣费口径：提交生成任务就预扣组织积分池，失败自动全额退。调价直接 update cost，实时生效。
-- 上游模型名示例：`gemini-2.5-flash-image`（原生生图）、`veo-3.1-fast-generate-preview`（Veo 快速）。
+- **模型级可选扩展参数（`capabilities.extraParams`）**：声明后创作中心自动渲染对应控件（`select` / `boolean` / `number` / `text`，`advanced: true` 折叠进「更多参数」），服务端按白名单校验并透传给对应驱动（如 Gemini 的 `background` / `thinkingLevel` / `outputMimeType` / `personGeneration`、OpenAI 兼容的 `quality` / `style`）。
+
+- **单模型多档位计费（`--pricing`）**：
+  - 固定单价：`{"mode":"fixed"}`（沿用 `--cost`）；
+  - 生图按分辨率分档：`{"mode":"by_resolution","byResolution":{"1K":5,"2K":8,"4K":17}}`；
+  - 生视频按分辨率每秒 × 时长：`{"mode":"by_resolution_per_second","perSecondByResolution":{"360p":4,"720p":10,"1080p":15,"4k":30}}`（实际扣费 = 每秒积分 × 所选时长秒数）。
+  - 开启按分辨率/按秒计费时，`capabilities.resolutions` 里的每一项都必须有对应定价，否则服务端拒绝保存。
+- 上游模型名示例：`gemini-nano-banana-3`（生图主力）、`gemini-omni-1.2-flash`（原生带音频生视频，走 GCP Service Account + Interactions API）。
 
 ## 创作任务记录（只读运维视角）
 
