@@ -51,6 +51,8 @@ JSON
 | `ech app list [--json]` | 客户前台首页的应用入口：当前组织能用的应用 |
 | `ech org billing` | 客户前台「合同与积分」页：余额、生效的合同、开通的应用与上限 |
 | `ech lead list / get / create / status / convert` | 后台「线索」页。`convert <线索 ID> [--account --name --password]` 转成用户；加 `--org [名称] [--org-type personal|enterprise|other]` 同时建一个组织（这个人当所有者），或 `--join <组织 ID> [--role admin]` 加进已有的组织 |
+| `ech studio models / create / list / info / download` | 创作中心（0.7）：AI 生图生视频。`create --model <模型码> --mode text_to_image|text_to_video --prompt "..." [--ratio 16:9] [--duration 5]`——**提交即扣组织积分**（单价在后台模型目录里配），失败自动退；任务异步执行，`info` 会顺带推进轮询，`download <任务ID>` 把产物存到本地 |
+| `ech admin ai provider list/create/update/test/delete` · `ech admin ai model list/create/update/delete` · `ech admin ai tasks` | 后台「AI 创作配置」页：渠道凭据加密入库（`create --credentials '{"apiKey":"..."}'` 明文只提交这一次），`test` 测连通性；模型目录里配上游模型名与**单次积分**（提交生成任务就扣、失败自动退） |
 | `ech admin oauth list / show / create / update / rotate-secret / delete` | 后台「OAuth 客户端」页：独立应用接入平台登录（授权码 + PKCE）。`create --name --redirect <地址;地址> --scopes openid,profile --type public|--type confidential --first-party`，机密类型的 secret 只显示一次；`update --redirect/--scopes` 是整组替换 |
 | `ech admin app list / create / update / delete / grants / grant / revoke` | 后台「应用」页。`grant <应用 ID> --org <组织 ID> [--expires 2027-06-30]`，不给到期就是永久 |
 | `ech admin contract list / get / create / update / activate / complete / terminate / void / deliver` | 后台「合同」页。`create` 的明细用 `--items` 传 JSON 数组；生效时积分自动入池。`update` 只改草稿，只传要改的项，`--items` 给了就整份替换明细；`void` 废弃没生效的草稿 |
