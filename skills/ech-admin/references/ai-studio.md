@@ -75,9 +75,13 @@ ech admin ai tasks        # 最近 100 条：组织、模型、状态、积分�
 ## 客户侧（ech studio）
 
 ```
-ech studio models / create --model <码> --mode text_to_image|text_to_video --prompt "..." \
-    [--ratio 16:9] [--resolution 1080p] [--duration 5] [--negative-prompt "..."]
-ech studio list / info <任务ID> / download <任务ID> [--dir 目录]
+ech studio models / model <标识>                 # 查可用模型、逐档价目与扩展参数
+ech studio estimate --model <标识> [--resolution 2K] [--duration 6]
+ech studio create --model <码> [--mode ...] --prompt "..." [--prompt-file path] \
+    [--ratio 16:9] [--resolution 1080p] [--duration 4] [--ref-file a.png,b.png] \
+    [--param background=TRANSPARENT,thinkingLevel=minimal] [--wait --out ./outputs]
+ech studio wait <任务ID> [--out ./outputs]
+ech studio list / info <任务ID> / download <任务ID> [--dir 目录] / cancel <任务ID>
 ```
 
-提交即扣积分、失败自动退；产物转存平台 R2，`download` 拉到本地。给客户 Agent 的完整说明在 `skills/ech-agent/references/studio.md`。
+提交即扣积分、失败自动退；产物自动转存平台 R2，`download` 或 `--out` 拉到本地。完整 CLI 手册见 `docs/STUDIO-CLI.md`，给客户 Agent 的手册在 `skills/ech-agent/references/studio.md`。
