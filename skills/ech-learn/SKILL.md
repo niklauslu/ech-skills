@@ -5,7 +5,7 @@ description: 「容易创造 · 容易学习」AI 课程培训站（ech learn CL
 
 # 容易学习 · AI 课程培训站（`ech learn`）
 
-通过 `ech learn` 读取「容易学习」学习站：平台做 AI 相关课程体系培训（不是平台帮助文档）。内容按「课程方向（分类）→ 课程 → 章 → 课时」组织，课时分图文（Markdown）与视频。课程与目录以接口实时返回为准，不背课程名。
+通过 `ech learn` 读取「容易学习」学习站：平台做 AI 相关课程体系培训（不是平台帮助文档）。课程既按「课程方向（分类标签）」筛选，也可以按「系列（课程包）」成组学习；内容结构为课程 → 章 → 课时，课时分图文（Markdown）与视频。课程、系列与目录以接口实时返回为准，不背课程名。
 
 ## 按需读取参考手册
 
@@ -20,14 +20,16 @@ description: 「容易创造 · 容易学习」AI 课程培训站（ech learn CL
 1. **确认命令**：运行 `ech learn …`；本机没装时把 `ech` 换成 `npx @niklauslu/ech-cli`。只浏览课程不用登录；标记进度前先 `ech auth login`（客户账号，设备码确认）。
 2. **找课**（实时查）：
    - 有哪些方向：`ech learn categories`
+   - 首页推荐：`ech learn home`（后台配置的精选课程与推荐系列）
+   - 按系列系统学：`ech learn series` 列表，`ech learn series <系列地址>` 看详情与编排顺序
    - 按方向 / 分页浏览：`ech learn courses [--category <slug>] [--page <n>]`
    - 继续上次：`ech learn resume`
-   - 已知课程地址：`ech learn course <slug>`
+   - 已知课程地址：`ech learn course <slug>`（输出多方向标签与所属系列）
 3. **看目录**：`ech learn course <slug>` 输出课程信息、自己的进度与带课时 ID 的目录（已完成标 `✓`）。`login`（登录可见）课未登录时 `accessible=false`：先 `ech auth login`，不要把「请先登录」误报成课程不存在。
 4. **学课时**：
    - 图文：`ech learn lesson <slug> <lessonId>` 输出 Markdown 正文。
    - 视频：同一命令输出视频地址（`videoUrl`）；想下载/播放由用户决定。
-   - 让用户在网页上看：`ech learn open <slug> [--lesson <lessonId>]`（默认打开浏览器，只取链接加 `--url-only`）。
+   - 让用户在网页上看：`ech learn open <slug> [--lesson <lessonId>]`（默认打开浏览器，只取链接加 `--url-only`）；系列页用 `ech learn open <系列地址> --series`。
 5. **记进度**（需登录，记在当前账号）：
    - 学完标记：`ech learn done <lessonId>`
    - 标错取消：`ech learn done <lessonId> --undo`
@@ -37,10 +39,10 @@ description: 「容易创造 · 容易学习」AI 课程培训站（ech learn CL
 
 - **内容以接口为准**：课程标题、目录、正文、视频地址都来自 `ech learn …` 的返回；不要编造接口没返回的课程或正文。引用正文时保留原有标题、列表与代码块结构。
 - **结构化处理加 `--json`**：筛课、拼摘要或需要字段时给子命令加 `--json`；不确定字段先看 `references/cli-reference.md`。
-- **登录边界**：`categories / courses / course / lesson / resume` 匿名可用（`resume` 未登录返回空）；`done` 必须登录。登录走客户凭据槽 `ech auth login`，不要用 `--admin`。
-- **错误含义**：401 / 「请先登录」→ 先登录（或这是登录可见课）；403 / 「没有权限学习这门课程」→ 当前账号不能学；404 → 课程地址或课时 ID 不对，或课程未发布。
-- **推荐学习路线**：基于 `ech learn categories` 与 `ech learn courses` 的实时结果给建议，并说明依据（方向、课时数、是否公开）；不硬编码课程名。
-- **运营录入 / 改课**（分类、讲师、课程、目录、发布）不在本 skill：用 `ech admin learn …`（见 `ech-admin` skill）。
+- **登录边界**：`categories / home / series / courses / course / lesson / resume` 匿名可用（`resume` 未登录返回空）；`done` 必须登录。登录走客户凭据槽 `ech auth login`，不要用 `--admin`。
+- **错误含义**：401 / 「请先登录」→ 先登录（或这是登录可见课）；403 / 「没有权限学习这门课程」→ 当前账号不能学；404 → 课程/系列地址或课时 ID 不对，或课程/系列未发布。
+- **推荐学习路线**：基于 `ech learn home`、`ech learn series`、`ech learn categories` 与 `ech learn courses` 的实时结果给建议，并说明依据（方向、系列编排顺序、课时数、是否公开）；不硬编码课程名。
+- **运营录入 / 改课 / 系列与首页配置**（分类、讲师、课程、系列编排、首页配置、目录、发布）不在本 skill：用 `ech admin learn …`（见 `ech-admin` skill）。
 
 ## 安装与升级
 
@@ -52,4 +54,4 @@ npx @niklauslu/ech-cli skill install --learn   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.8.3 -->
+<!-- skill-version: 0.8.4 -->

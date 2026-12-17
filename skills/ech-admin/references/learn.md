@@ -1,20 +1,20 @@
-# 容易学习：分类、讲师、课程与课时
+# 容易学习：分类、讲师、课程、系列与首页配置
 
-后台「容易学习」页与 CLI 共用同一套接口。内容结构：分类 → 课程 → 目录（章 / 课时）。课时分图文（Markdown 正文）与视频（MP4）。学习站是公开站点 `learn.davincat.com`，课程发布后才会对外可见。
+后台「容易学习」页与 CLI 共用同一套接口。内容关系：**分类是课程标签（多选，学员端叫「方向」）**，**系列是课程包（按顺序编排多门课程）**，课程 → 目录（章 / 课时）。课时分图文（Markdown 正文）与视频（MP4）。学习站是公开站点 `learn.davincat.com`，课程与系列发布后才会对外可见。
 
-> 学员侧（浏览方向 / 课程、读课时、看进度、`ech learn done`）用 `ech learn …`，见 `skills/ech-learn/`；本手册只讲运营侧管理与录课。
+> 学员侧（浏览方向 / 系列 / 课程、读课时、看进度、`ech learn done`）用 `ech learn …`，见 `skills/ech-learn/`；本手册只讲运营侧管理与录课。
 
 ## 分类
 
 ```
 ech admin learn category list
-ech admin learn category create --name <名称> --slug <地址> [--description <简介>] [--sort-order 0] [--disabled]
-ech admin learn category update <分类ID> [--name --slug --description --sort-order --enable|--disable]
-ech admin learn category delete <分类ID>        # 分类下还有课程时会被拒绝
+ech admin learn category create --name <名称> --slug <地址> [--description <简介>] [--sort-order 0]
+ech admin learn category update <分类ID> [--name --slug --description --sort-order]
+ech admin learn category delete <分类ID>        # 解除课程关联，课程本身保留
 ```
 
 - `--slug` 只能用小写字母、数字、中划线；分类地址全局唯一。
-- 分类停用后，分类与它下面的课程都不在学习站显示。
+- 分类只是课程的标签、**没有启用/停用状态**；删除分类只解除关联，课程仍保留在全部课程、其他方向与所属系列里。
 
 ## 讲师
 
@@ -31,18 +31,47 @@ ech admin learn instructor delete <讲师ID>      # 关联课程自动解绑，�
 
 ```
 ech admin learn course list [--category-id <ID>] [--instructor-id <ID>] [--status draft|published] [--access-type public|login] [--q <关键词>]
-ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID> [--summary <简介>] [--instructor-id <ID>] [--access-type public|login] [--cover-file-id <文件ID>]
-ech admin learn course update <课程ID> [--title --slug --category-id --summary --instructor-id none --access-type --cover-file-id none]
+ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID[,分类ID…]> [--summary <简介>] [--instructor-id <ID>] [--access-type public|login] [--cover-file-id <文件ID>]
+ech admin learn course update <课程ID> [--title --slug --category-id <ID[,ID…]> --summary --instructor-id none --access-type --cover-file-id none]
 ech admin learn course publish <课程ID>        # 至少一个课时；视频课时必须已绑视频
 ech admin learn course unpublish <课程ID>
-ech admin learn course delete <课程ID>          # 目录与学习进度一并清掉
+ech admin learn course delete <课程ID>          # 目录、分类关联、系列编排与进度一并清掉
 ech admin learn course open <课程地址>            # 用系统浏览器打开课程页；不用登录
 ```
 
 - 访问权限只有 `public`（公开）与 `login`（登录可见）；`paid` 只是预留，接口拒绝写入（提示「付费课程暂未开放」）。
+- 分类是标签：`--category-id` 多个用英文逗号分隔，至少给一个；按分类筛选走关联表去重。`update` 给了就是整组替换。
 - 课程建好是草稿：排好目录再 `publish`。封面用 `--cover-file-id`（图片文件，后台传也行）。
 - 课程地址 `--slug` 全局唯一。
 - `open` 只拼地址再用系统默认浏览器打开：地址按环境推断（local → `http://localhost:27806`，prod → `https://learn.davincat.com`），别的环境用 `--site` 指定；`--lesson <课时ID>` 定位到某个课时，`--url-only` 只打印地址不开浏览器。
+
+## 系列（课程包）
+
+```
+ech admin learn series list
+ech admin learn series create --title <标题> --slug <地址> [--tagline <定位>] [--description <介绍>] [--cover-file-id <ID>] [--sort-order 0] [--course-ids <ID,ID…>]
+ech admin learn series update <系列ID> [--title --slug --tagline --description --cover-file-id none --sort-order]
+ech admin learn series courses <系列ID> [--course-ids <ID,ID…>]   # 整组替换并按顺序编排；不给表示清空
+ech admin learn series publish <系列ID>        # 至少包含 1 门已发布课程
+ech admin learn series unpublish <系列ID>
+ech admin learn series delete <系列ID>          # 编排关系清掉，课程本身保留
+```
+
+- 系列是课程包（如「WorkBuddy 从入门到实战」）；`--course-ids` 顺序就是前台展示顺序。
+- 编排里可以先挂草稿课程，前台只展示已发布课程；发布前至少要有一门已发布课程。
+- 一门课可以同时出现在多个系列里。`--slug` 全局唯一。
+- 后台页签：课程 / 系列 / 分类 / 讲师 / 首页配置。
+
+## 首页配置
+
+```
+ech admin learn home show
+ech admin learn home set [--course-ids <ID[,ID…]>] [--series-ids <ID[,ID…]>]
+```
+
+- 精选课程最多 3 门（第 1 门同时用于首屏「本周推荐」），推荐系列最多 3 个（首页「课程体系」）；都按给出的顺序展示。
+- 不选满 3 个时，其余已发布内容按排序自动补位；已下架或删除的配置项自动忽略。
+- 保存后配置版本 +1，并立即失效学习站首页的服务端缓存（`GET /api/learn/home`，无登录态内容缓存 5 分钟）；不用手动清缓存。
 
 ## 目录与课时
 

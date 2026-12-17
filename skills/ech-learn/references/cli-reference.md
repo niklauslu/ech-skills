@@ -6,13 +6,13 @@
 
 - `ech env use prod` 切线上（默认 `local`）；`ech auth whoami` 看是否已登录；`ech auth login` 登录客户账号。
 - 学习站地址按环境推断：`local` → `http://localhost:27806`，`prod` → `https://learn.davincat.com`；其他环境用 `--site <地址>` 指定。
-- 网页版路由：课程概览 `/courses/<slug>`，课时 `/courses/<slug>/lessons/<lessonId>`。
+- 网页版路由：首页 `/`，课程概览 `/courses/<slug>`，课时 `/courses/<slug>/lessons/<lessonId>`，系列列表 `/series`，系列详情 `/series/<slug>`。
 
 ## 子命令
 
 ### `ech learn categories`
 
-列出启用的课程方向。
+列出所有课程方向（分类标签，没有停用状态）。
 
 | 参数 | 说明 |
 |---|---|
@@ -25,9 +25,38 @@ ech learn categories
 # WorkBuddy 入门（workbuddy-basic）  3 门  第一次用 WorkBuddy：…
 ```
 
+### `ech learn home`
+
+学习站首页聚合结果：后台配置的精选课程、推荐系列、分类与统计（服务端有缓存，登录后顺带带个人进度）。
+
+| 参数 | 说明 |
+|---|---|
+| `--json` | 输出 `LearnHomePayload` |
+
+`LearnHomePayload`：`{ version, updatedAt, categories, featuredCourses, featuredSeries, stats }`
+- `version` / `updatedAt`：首页配置版本与最后更新时间；没配置过时 `version=0`、`updatedAt=null`。
+- `featuredCourses`：最多 3 门 `LearnCourseCard`（第 1 门同时用于首屏推荐）；`featuredSeries`：最多 3 个 `LearnSeriesCard`。
+- `stats`：`{ categories, courses, series, lessons }` 全站已发布统计。
+
+### `ech learn series [slug]`
+
+不给系列地址：列出全部已发布系列；给地址：看系列详情（定位、介绍、按编排顺序的已发布课程、自己的聚合进度与继续学习）。
+
+| 参数 | 说明 |
+|---|---|
+| `[slug]` | 可选，系列地址（小写字母、数字、中划线） |
+| `--json` | 列表为 `LearnSeriesCard[]`；详情为 `LearnSeriesDetail` |
+
+`LearnSeriesCard`：`{ id, title, slug, tagline, coverUrl, courseCount, lessonCount, courses, progress }`
+- `courses`：按系列编排顺序的已发布课程 `LearnCourseCard[]`（草稿课程不出现）。
+- `progress`：登录用户在整个系列上的聚合进度 `{ completed, total }`，匿名或未登录为 `null`。
+
+`LearnSeriesDetail` 在卡片基础上多 `{ description, resume }`：
+- `description`：系列介绍（Markdown 文本）；`resume` 为 `null` 或 `{ courseSlug, courseTitle, lessonId, lessonTitle }`（第一门未学完课程的下一节）。
+
 ### `ech learn courses`
 
-分页列出已发布课程，可按方向过滤。停用方向与未发布课程不出现。
+分页列出已发布课程，可按方向（分类）筛选。未发布课程不出现；一门课可属于多个方向，筛选按关联去重。
 
 | 参数 | 说明 |
 |---|---|
@@ -36,7 +65,8 @@ ech learn categories
 | `--page-size <n>` | 每页条数，默认 9，上限 24 |
 | `--json` | 输出 `{ items, total, page, pageSize, totalPages }` |
 
-`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categoryId, categoryName, categorySlug, instructorId, instructorName, accessType, progress }`。
+`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, progress }`。
+- `categories`：多分类标签 `{ id, name, slug }[]`（至少一个；学员端叫「方向」）。
 - `accessType`：`public`（公开）或 `login`（登录可见）；`paid` 未开放。
 - `progress`：未登录或无记录为 `null`，否则 `{ completed, total }`。
 
@@ -54,7 +84,8 @@ ech learn courses --page 2 --page-size 9 --json
 | `<slug>` | 课程地址（小写字母、数字、中划线） |
 | `--json` | 输出 `LearnCourseDetail` |
 
-`LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categoryId, categoryName, categorySlug, instructor, lessonCount, accessible, outline, progress }`
+`LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categories, series, instructor, lessonCount, accessible, outline, progress }`
+- `categories`：多方向标签；`series`：所属已发布系列 `{ id, title, slug }[]`。
 - `accessible`：当前访客能不能学；`login` 课未登录为 `false`。
 - `outline`：目录树（章 `kind=chapter` / 课时 `kind=lesson`），节点 `{ id, kind, lessonType, title, children }`；`lessonType` 为 `markdown` / `video`（章为 `null`）。
 - `progress`：匿名或没学过为 `null`；否则 `{ completedLessonIds, lastLessonId, completed, total }`。
@@ -87,7 +118,7 @@ ech learn courses --page 2 --page-size 9 --json
 - `lesson`：`{ id, title, chapterTitle }`（课时直接挂在课程根下时 `chapterTitle` 为 `null`）
 - `progress`：`{ completedLessonIds, lastLessonId, completed, total }`
 
-未登录、没学习记录、或课程下架 / 方向停用时 `item` 为 `null`。
+未登录、没学习记录、或课程下架时 `item` 为 `null`。
 
 ### `ech learn done <lessonId> [--undo]`
 
@@ -101,9 +132,10 @@ ech learn courses --page 2 --page-size 9 --json
 
 状态变化会同步反映到 `resume`、`course`、`courses` 的进度。
 
-### `ech learn open <slug> [--lesson <lessonId>] [--site <地址>] [--url-only]`
+### `ech learn open <slug> [--lesson <lessonId>] [--series] [--site <地址>] [--url-only]`
 
-用系统默认浏览器打开学习站课程页 / 课时页，同时打印 URL。
+用系统默认浏览器打开学习站课程页 / 课时页 / 系列页，同时打印 URL。
+- `--series`：把 `<slug>` 当系列地址，打开 `/series/<slug>`。
 - `--url-only`：只打印地址，不打开浏览器。
 - `--site`：覆盖默认站点地址（非 local / prod 环境必须给）。
 
@@ -113,7 +145,8 @@ ech learn courses --page 2 --page-size 9 --json
 |---|---|
 | 401 / 「请先登录」 | `login` 课读课时需要登录；`ech auth login` 后再试 |
 | 403 / 「没有权限学习这门课程」 | 当前账号不能学这门课（登录可见课需换有权限账号；付费课暂未开放） |
-| 404 / 「这门课程不存在」 | slug 不对，或课程未发布 / 方向已停用 |
+| 404 / 「这门课程不存在」 | slug 不对，或课程未发布 |
+| 404 / 「这个系列不存在」 | 系列 slug 不对，或系列未发布 |
 | 「这个课时不存在」 | lessonId 不对，或课时不属于这门课 |
 | 「还没登录，先运行 ech auth login」 | `done` 需要登录 |
 | `--page` 越界 | 服务端回落到最后一页，返回的 `page` 是实际页 |
@@ -123,6 +156,9 @@ ech learn courses --page 2 --page-size 9 --json
 公开接口前缀 `/api/learn`（API 根地址：线上 `https://api-ech.davincat.com`，本地 `http://localhost:27801`）：
 
 - `GET /api/learn/categories`
+- `GET /api/learn/home`（聚合 + 服务端缓存；匿名响应带公共缓存头，登录响应按需叠加进度）
+- `GET /api/learn/series`
+- `GET /api/learn/series/:slug`
 - `GET /api/learn/courses?category=&page=&pageSize=`
 - `GET /api/learn/courses/:slug`
 - `GET /api/learn/courses/:slug/lessons/:lessonId`
