@@ -1,47 +1,68 @@
 ---
 name: ech-short
-description: 「容易创造 · 容易短片」（short.davincat.com，ech short CLI）的短剧 / 短片制作管理技能：剧 → 集 → 分镜，读剧级设定（背景 / 故事大纲 / 角色 / 场景 / 风格）与剧本、写分镜、回传产物（生成通道三选一：平台 studio / gflow CLI / Seedance，也可本地工具）、按模型写提示词（MiniMax H3 六段规范 / Seedance / Veo / omni 各有写法）、审核与发布包。用户提到「做短剧 / 短片」「建一部剧」「写分集 / 剧本」「拆分镜」「回传成片」「打回分镜」「发布包」「容易短片」「给分镜写提示词」时使用。
+description: 「容易创造 · 容易短片」（short.davincat.com，ech short CLI）的短剧 / 短片制作全流程技能：建剧、写剧级设定与剧本、拆分镜、按模型写分镜提示词（MiniMax H3 六段规范 / Seedance / Veo / omni 各有完整写法与模板）、选生成通道出片（平台 studio / gflow / Seedance / 本地）、回传产物、审核流转与发布包。用户提到「做短剧 / 短片」「建一部剧」「写分集 / 剧本」「拆分镜」「给分镜写提示词」「生成这一镜」「回传成片」「打回分镜」「发布包」「容易短片」时使用。
 ---
 
-# 容易短片 · 短剧 / 短片制作管理（`ech short`）
+# 容易短片 · 短剧制作全流程（`ech short`）
 
-容易短片 `short.davincat.com` 是「容易创造」的短剧 / 短片制作管理独立站：层级固定为 **剧 → 集 → 分镜**。短片站只存资料、素材、分镜、产物文件与发布包，**不直接调用生成能力、不扣积分**：生成可以用平台创作中心（`ech studio`，按平台规则扣组织积分），也可以用第三方或本地工具，产物统一用 `ech short render upload` 回传并标注来源。
+容易短片 `short.davincat.com` 是「容易创造」的短剧制作独立站。核心概念只有一条链：
 
-## 按需读取参考手册
+**剧 → 集 → 分镜 → 产物 → 发布包**
 
-| 当前场景 | 读取这份文档 |
-|---|---|
-| 查完整子命令、参数、`--json` 字段、错误含义 | `references/cli-reference.md` |
-| 生成产物：用平台 studio 还是 gflow / Seedance，各要装什么 | `references/generation-backends.md` |
-| 给分镜写提示词：MiniMax H3 六段规范 / Seedance / Veo / omni 各模型写法 | `references/prompt-guides.md` |
+短片站只管存资料、素材、分镜、产物与发布包，**不调模型、不扣积分**；生成解耦——用平台创作中心（扣组织积分）、gflow、Seedance 或本地工具都行，产物统一回传并标注来源。你（Agent）驱动整条流水线，人只做两件事：**建剧给需求** 与 **审片**。
 
-## 标准工作流（Agent 驱动）
+## 前置（第一次才需要）
 
-1. **确认命令与身份**：运行 `ech short …`；本机没装时用 `npx @niklauslu/ech-cli`。先 `ech auth login`，`ech auth whoami` 确认身份，`ech org current` / `ech org use <组织 ID>` 确认组织——短剧挂在当前组织下，跨组织一律 404。
-2. **读剧与剧级资料**：
-   - `ech short project list` 找剧；`ech short project get <剧ID>` 拿基本信息 + 五类文字资料（background 背景 / outline 故事大纲 / characters 角色设定 / scenes 场景设定 / style 风格）。
-   - 缺哪类就用 `ech short doc set <剧ID> <类型> --text/--file` 补；`ech short doc get <剧ID> <类型>` 单独读。
-3. **读集与剧本**：`ech short episode list <剧ID>` → `ech short episode get <集ID>`（含梗概与剧本）→ 写 / 改剧本 `ech short episode script set <集ID> --file 剧本.md`（每次保存版本号 +1）。
-4. **看素材**：`ech short asset list <剧ID> [--category character|scene|prop|style|storyboard|other]`；缺素材 `ech short asset add <剧ID> --category … --name … --file …`（文件走 `short-file`，≤ 200 MiB）。
-5. **写分镜**：`ech short shot list <集ID>`；新增 `ech short shot add <集ID> --title … [--code E01] [--dur 10] --content … --camera … --dialogue … --prompt-file 提示词.txt`；关联参考素材 `ech short shot refs <分镜ID> --assets 素材ID1,素材ID2`。
-6. **生成并回传产物**（生成路线与提示词写法按 `references/generation-backends.md` 与 `references/prompt-guides.md`）：
-   - 平台路径：`ech studio` 生图 / 生视频（扣组织积分；用法见 `ech-studio` skill），产物下载后回传。
-   - gflow / Seedance / 本地路径：各自生成后 `ech short render upload <分镜ID> --file 产物.mp4 --source <来源> --dur 10.1 [--note …]`；开始生成前可 `ech short shot generating <分镜ID>`。
-   - 分镜的 `prompt` 字段按目标模型写法落提示词文件，`ech short shot add/update --prompt-file 提示词.txt` 存档。
-   - 上传成功会新增一个产物版本（v1、v2…，自动选用最新）并把分镜状态置为「待审」；改选 `ech short render select <产物ID>`。
-7. **等人工审核**：分镜状态 `pending 待生成 / generating 生成中 / review 待审 / approved 已通过 / rejected 打回`。**不要自己替客户通过**；被打回时 `ech short shot list` 会显示 `打回原因`，据此重做再回传。客户动作：`ech short shot approve <分镜ID>` / `ech short shot reject <分镜ID> --reason "…"` / `ech short shot reopen <分镜ID>`。
-8. **发布包**（成片、三比例封面、三平台文案与发布记录，不自动分发）：
-   - `ech short publish get <集ID>` 看已填项与还缺什么；
-   - `ech short publish set-final <集ID> --file 成片.mp4`、`ech short publish set-cover <集ID> vertical|landscape|square --file 封面.png`、`ech short publish set-copy <集ID> douyin|xiaohongshu|shipinhao --text 文案`；
-   - `ech short publish record add <集ID> --platform douyin --url … [--at 2026-12-17] [--note "播放 1.2 万"]`。
+```bash
+npx @niklauslu/ech-cli skill install --short   # 装本 skill（重跑即升级）
+ech auth login                                  # 客户账号，设备码授权
+ech org current                                 # 确认组织（短剧挂组织，跨组织一律 404）
+```
 
-## 规则
+没装 CLI 时所有 `ech` 命令可用 `npx @niklauslu/ech-cli` 代替。
 
-- **数据以接口为准**：剧、集、分镜、产物与发布包都来自 `ech short …` 返回；需要结构化加 `--json`。不要编造 ID 或状态。
-- **生成解耦**：产物必须有真实文件和来源说明（`--source`）；不要伪造成生成结果。平台 studio 生成才扣积分，短片站本身不扣积分。
-- **审核是流程状态**：打回必须带 `--reason`；重做后回传产物会自动回到「待审」。
-- **文件用途**：短片素材 / 产物 / 成片统一 `short-file`（图片 / 视频 / 音频，≤ 200 MiB，本组织成员可传可读）。
-- **网页入口**：`https://short.davincat.com/projects/<剧ID>`（剧页）与 `/projects/<剧ID>/episodes/<集序号>`（集工作台）；给人看进度、审分镜、改设定时把链接给用户。
+## 流水线（五阶段，按当前所处阶段读对应手册）
+
+### 阶段一 · 建剧与设定
+`ech short project create` → 用 `ech short doc set` 补齐五类剧级资料：**background 背景 / outline 故事大纲 / characters 角色设定 / scenes 场景设定 / style 风格**。
+角色设定是后面一切提示词的措辞源头，写到「每件服饰有材质纹样」的粒度。命令细节见 `references/cli-reference.md`。
+
+### 阶段二 · 集与剧本
+`ech short episode add` 建集（自动编号）→ `ech short episode script set <集ID> --file 剧本.md`（每次保存版本号 +1）。
+
+### 阶段三 · 素材与分镜
+1. 备料：`ech short asset add` 传角色立绘 / 道具板 / 场景图（生图提示词写法见 `references/prompt-image.md`，模板 `assets/prompt-templates/image-template.txt`）。
+2. 拆分镜：`ech short shot add <集ID> --title … --content 画面 --camera 运镜 --dialogue 台词 [--dur 10]`。
+3. **写分镜提示词**（本 skill 的核心价值）：
+   - MiniMax H3 → `references/prompt-h3.md`（六段规范 + 实战样例 + 生产纪律），空模板 `assets/prompt-templates/h3-ref2va-template.txt`；
+   - Seedance / Veo / omni / 本地 → `references/prompt-other-models.md`（含速查表与模板）；
+   - 存档：`ech short shot update <分镜ID> --prompt-file 提示词.txt`。
+4. 挂参考素材：`ech short shot refs <分镜ID> --assets 素材ID1,素材ID2`。
+
+### 阶段四 · 生成与回传
+选生成路线（对比与各自要装什么见 `references/generation-backends.md`）：
+- **平台 studio**：`ech studio`（nb3 生图 / omni 生视频 / lyria 音乐），扣组织积分，用法见 `ech-studio` skill；
+- **gflow CLI**（Google Flow/Veo）或 **Seedance**（即梦）或 **本地工具**：按各自提示词写法生成；
+- 统一回传：`ech short shot generating <分镜ID>` → 生成 → `ech short render upload <分镜ID> --file 产物.mp4 --source <来源> --dur <秒>`（自动成为新版本并置「待审」）。
+
+### 阶段五 · 审核与发布
+状态机 `pending → generating → review → approved / rejected`（打回必填原因，可 reopen）。**审核是人的动作，不要替客户通过**：`ech short shot approve / reject --reason / reopen`。
+发布包（成片 + 9:16/3:4/4:3 三封面 + 抖音/小红书/视频号三平台文案，只登记不自动分发）：`ech short publish get/set-final/set-cover/set-copy/record`。
+
+## 硬规则
+
+- **数据以接口为准**：一切状态来自 `ech short …`（结构化加 `--json`），不编造 ID 与状态。
+- **措辞同源**：角色外观、画风关键词在 角色设定 / 生图 / 分镜提示词 三处必须同一套措辞——连戏的生命线。
+- **生成解耦**：产物必须有真实文件与 `--source` 来源；平台 studio 扣组织积分，短片站本身不扣。
+- **审核是人的动作**：打回必带 `--reason`；被打回的分镜按原因重做再回传，自动回「待审」。
+- **零中文字**：任何模型不生成中文字（血字 / 条文让模型出留白，字卡后期叠加）。
+- **文件**：素材 / 产物 / 成片统一 `short-file` 用途（图片 / 视频 / 音频，≤ 200 MiB）。
+- **网页**：`https://short.davincat.com/projects/<剧ID>`（剧页）、`/projects/<剧ID>/episodes/<集序号>`（集工作台）——审片与看进度给用户这个链接。
+
+## 相关 skill
+
+- `ech-studio`：平台生图 / 生视频 / 音乐的详细用法（阶段四的平台路线）。
+- `ech-agent`：任务站的接活循环；短片需求也可以由客户经任务站下任务。
 
 ## 安装与升级
 
@@ -53,4 +74,4 @@ npx @niklauslu/ech-cli skill install --short   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.1 -->
+<!-- skill-version: 0.9.2 -->

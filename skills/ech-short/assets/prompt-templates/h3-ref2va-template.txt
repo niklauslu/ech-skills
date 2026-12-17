@@ -1,0 +1,27 @@
+subject_definitions:
+<Subject 1> is <<<角色A：从 <Picture 1> 只提取外观与全套服装，忽略背景；发色/瞳色/每件服饰
+材质纹样/每件配饰逐件写清>>>.
+<Subject 2> is <<<角色B：同上；若有眼镜/伤痕等状态变化，在此处显式写 NO glasses / scar 注明>>>
+<Subject 3> is <<<场景：从 <Picture 3> 提取空间布局、材质、光源方向与色温>>>
+
+summary:
+[reference generation] <<<总时长精确到 0.1s（如 a frantic, decisive 10.13-second …）>>>，
+<Subject N> <<<谁做了什么（具体事件，不是抽象概述）>>>，台词内嵌 <d>[Chinese] …</d>。
+
+retention_analysis:
+<Subject 1> (appears in [Shot 1], [Shot 2]): fully_preserved - <<<逐件复述全部外观特征>>>.
+<Subject 2> (appears in [Shot 1], [Shot 2]): fully_preserved - <<<逐件复述>>>.
+<Subject 3> (appears in [Shot 1], [Shot 2]): fully_preserved - <<<场景要素逐项复述>>>.
+
+detailed_description:
+The target video uses <<<画风关键词，对齐参考图：lineart / shading / paper grain / lighting>>>,
+and zero text anywhere in the frame.
+[Shot 1] <<<机位/景别/动作；动作主体复述 Subject 全套特征；环境声写实时触发>>>
+[Shot 2] At 00:04.500, the camera cuts to <<<切点必须带时间戳>>>. <<<动作与对白，同样复述特征；
+台词：<d>[Chinese] 台词内容</d>，注明音色特征>>>
+
+overall_soundscape:
+<<<持续存在的环境声与拟音>>>
+
+non_diegetic_music:
+N/A

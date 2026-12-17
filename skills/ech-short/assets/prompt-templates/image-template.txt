@@ -1,0 +1,16 @@
+Using the exact facial structure, identity, <<<发型>>> , and <<<瞳色/眼型>>> of the
+<<<人物称谓>>> in the reference image, elevate them into <<<风格与品质定语，如：an opulent,
+high-impact vertical dark-fantasy CG illustration with dramatic visual splendor>>>.
+<<<构图与姿态：如 framed from the waist up in a commanding three-quarter pose turning
+gracefully toward the viewer>>>.
+Wearing <<<服装逐件复述（材质 + 纹样 + 配饰），与角色设定同源>>>.
+<<<道具/点缀：前景与特效元素>>>.
+Behind them <<<背景：空间 + 光源方向与颜色>>>.
+The lighting is <<<戏剧化光源描述：方向 + 颜色 + 相互冲突关系>>>.
+
+# 使用说明
+- 模式 A（已有形象升格）：保留第一句参考图锚定，逐件复述服装。
+- 模式 B（全新形象）：删第一句，从零完整描述脸型/发型/瞳色/服装。
+- 模式 C（补缺料三视图）：注明 front / side / back views of the same outfit,
+  character sheet layout。
+- 竖屏 9:16；零中文字；措辞与 H3 六段 subject_definitions 同源。
