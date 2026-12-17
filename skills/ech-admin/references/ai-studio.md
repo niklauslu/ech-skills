@@ -23,7 +23,7 @@ ech admin ai provider delete <ID>     # 先删掉或迁走渠道下的模型
 ```
 ech admin ai model list
 ech admin ai model create --provider <渠道ID> --code <标识> --upstream <上游模型名> --name <名称> \
-    --kind image|video --capabilities '<JSON>' [--cost <固定单次积分>] [--pricing '<JSON>'] [--description "..."] [--sort-order 10]
+    --kind image|video|audio --capabilities '<JSON>' [--cost <固定单次积分>] [--pricing '<JSON>'] [--description "..."] [--sort-order 10]
 ech admin ai model update <ID> [--upstream --name --description --cost --pricing '<JSON>' --capabilities '<JSON>' --sort-order --status enabled|disabled]
 ech admin ai model delete <ID>        # 已有创作记录的只能停用
 ```
