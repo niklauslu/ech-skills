@@ -1,6 +1,6 @@
 ---
 name: ech-studio
-description: 「容易创造」平台 AI 创作中心（ech studio CLI）的生图与生视频操作技能。每当用户想要生成图片、画海报、做透明底 PNG 图标/Logo、商品换背景、多图融合/图生图、生成短视频、做带原生配音/配乐/音效的视频、图生视频、预估创作积分、或查看/下载平台创作任务产物时使用——即使用户没有明确提到 ech 或 studio，只要在「容易创造」工作流中涉及 AI 图像或视频创作就应触发本技能。
+description: 「容易创造」平台 AI 创作中心（ech studio CLI）的生图、生视频与音乐生成操作技能。每当用户想要生成图片、画海报、做透明底 PNG 图标/Logo、商品换背景、多图融合/图生图、生成短视频、做带原生配音/配乐/音效的视频、图生视频、生成纯音乐/歌曲/BGM（Lyria 3）、预估创作积分、或查看/下载平台创作任务产物时使用——即使用户没有明确提到 ech 或 studio，只要在「容易创造」工作流中涉及 AI 图像、视频或音乐创作就应触发本技能。
 ---
 
 # 容易创造 · AI 创作中心（`ech studio`）
@@ -16,6 +16,7 @@ description: 「容易创造」平台 AI 创作中心（ech studio CLI）的生�
 | 查完整 CLI 子命令、参数、`--json` 格式或排查报错 | `references/cli-reference.md` |
 | 生图、透明底 PNG、中英文排版海报、多图参考编辑（Nano Banana 3） | `references/image-nano-banana-3.md` |
 | 生视频、原生同步语音/音乐/音效、360p 试稿、图生视频（Gemini Omni 1.2 Flash） | `references/video-omni-1-2-flash.md` |
+| 音乐生成、30 秒 BGM 片段、完整歌曲、自定歌词与图生音乐（Lyria 3） | `references/music-lyria-3.md` |
 
 ## 标准创作工作流（5 步）
 
@@ -41,6 +42,7 @@ ech studio estimate --model omni --resolution 360p --duration 4
 ### 3. 选择合适档位与提示词策略
 - **生图（`nb3`）**：试稿/图标用 `1K`（5 积分），商业配图主力用 `2K`（8 积分），印刷海报用 `4K`（17 积分）。需要透明底素材时加 `--param background=TRANSPARENT`；快速出图用 `thinkingLevel=minimal`，复杂排版/多图融合用 `thinkingLevel=high`。
 - **生视频（`omni`）**：先用 `360p × 4 秒`（16 积分）低成本验证镜头运动与原生声音节奏，满意后再升 `720p`（10 积分/秒）或 `1080p`（15 积分/秒）出定稿。
+- **音乐（`lyria-clip` / `lyria-pro`）**：试风格与短视频 BGM 用 `lyria-clip`（30 秒，5 积分），完整歌曲用 `lyria-pro`（30–184 秒，10 积分）；不支持中文人声，提示词切勿写真实歌手或歌曲名。
 - 提示词写成自然、具体的视觉/镜头/声音描述；不要写空洞的“8k, masterpiece”。详细写作模板见对应模型手册。
 
 ### 4. 提交任务
@@ -80,4 +82,4 @@ ech studio create \
 - 没全局安装 `ech` 时，把命令前缀替换为 `npx @niklauslu/ech-cli`。
 - 需要以 JSON 解析结果时，给任意子命令加上 `--json`。
 
-<!-- skill-version: 0.8.0 -->
+<!-- skill-version: 0.8.1 -->
