@@ -1,0 +1,55 @@
+---
+name: ech-learn
+description: 「容易创造 · 容易学习」AI 课程培训站（ech learn CLI）的课程查找、课时阅读与学习进度技能。每当用户想学 AI 课程、找 WorkBuddy 入门 / 进阶 / 高级课、学 AI 创作（生图、生视频、音乐、短视频、短剧）或平台上手，查课程方向与目录、读图文或视频课时、继续上次学习、标记课时完成时使用——即使用户没提 ech 或学习站，只要涉及「容易学习」的课程培训或学习进度就应触发本技能。
+---
+
+# 容易学习 · AI 课程培训站（`ech learn`）
+
+通过 `ech learn` 读取「容易学习」学习站：平台做 AI 相关课程体系培训（不是平台帮助文档）。内容按「课程方向（分类）→ 课程 → 章 → 课时」组织，课时分图文（Markdown）与视频。课程与目录以接口实时返回为准，不背课程名。
+
+## 按需读取参考手册
+
+不要一次读完，按当前任务只读对应文件：
+
+| 当前场景 | 读取这份文档 |
+|---|---|
+| 查完整子命令、参数、`--json` 字段、错误含义或直接调接口 | `references/cli-reference.md` |
+
+## 标准工作流
+
+1. **确认命令**：运行 `ech learn …`；本机没装时把 `ech` 换成 `npx @niklauslu/ech-cli`。只浏览课程不用登录；标记进度前先 `ech auth login`（客户账号，设备码确认）。
+2. **找课**（实时查）：
+   - 有哪些方向：`ech learn categories`
+   - 按方向 / 分页浏览：`ech learn courses [--category <slug>] [--page <n>]`
+   - 继续上次：`ech learn resume`
+   - 已知课程地址：`ech learn course <slug>`
+3. **看目录**：`ech learn course <slug>` 输出课程信息、自己的进度与带课时 ID 的目录（已完成标 `✓`）。`login`（登录可见）课未登录时 `accessible=false`：先 `ech auth login`，不要把「请先登录」误报成课程不存在。
+4. **学课时**：
+   - 图文：`ech learn lesson <slug> <lessonId>` 输出 Markdown 正文。
+   - 视频：同一命令输出视频地址（`videoUrl`）；想下载/播放由用户决定。
+   - 让用户在网页上看：`ech learn open <slug> [--lesson <lessonId>]`（默认打开浏览器，只取链接加 `--url-only`）。
+5. **记进度**（需登录，记在当前账号）：
+   - 学完标记：`ech learn done <lessonId>`
+   - 标错取消：`ech learn done <lessonId> --undo`
+   - 之后 `ech learn resume` 与 `ech learn course <slug>` 的进度会更新。
+
+## 规则
+
+- **内容以接口为准**：课程标题、目录、正文、视频地址都来自 `ech learn …` 的返回；不要编造接口没返回的课程或正文。引用正文时保留原有标题、列表与代码块结构。
+- **结构化处理加 `--json`**：筛课、拼摘要或需要字段时给子命令加 `--json`；不确定字段先看 `references/cli-reference.md`。
+- **登录边界**：`categories / courses / course / lesson / resume` 匿名可用（`resume` 未登录返回空）；`done` 必须登录。登录走客户凭据槽 `ech auth login`，不要用 `--admin`。
+- **错误含义**：401 / 「请先登录」→ 先登录（或这是登录可见课）；403 / 「没有权限学习这门课程」→ 当前账号不能学；404 → 课程地址或课时 ID 不对，或课程未发布。
+- **推荐学习路线**：基于 `ech learn categories` 与 `ech learn courses` 的实时结果给建议，并说明依据（方向、课时数、是否公开）；不硬编码课程名。
+- **运营录入 / 改课**（分类、讲师、课程、目录、发布）不在本 skill：用 `ech admin learn …`（见 `ech-admin` skill）。
+
+## 安装与升级
+
+skill 随 `@niklauslu/ech-cli` 同版本发布，文件末尾有 `skill-version:` 标记。与 `npm view @niklauslu/ech-cli version` 不一致时升级：
+
+```bash
+npx @niklauslu/ech-cli skill install --learn   # 或重跑 npx skills add niklauslu/ech-skills
+```
+
+装完重启会话加载新版。
+
+<!-- skill-version: 0.8.3 -->
