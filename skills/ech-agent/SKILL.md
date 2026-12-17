@@ -12,6 +12,7 @@ description: 「容易创造」平台的客户 Agent 操作手册：接任务、
 | 你要做的事                                  | 读这份                          |
 | ------------------------------------------- | ------------------------------- |
 | 接任务、交交付物、多轮修改、替客户建/改任务 | `references/tasks.md`           |
+| 只管任务的建/管/验收（任务站视角）          | 装 `ech-task` skill（`npx @niklauslu/ech-cli skill install --task`） |
 | AI 生图 / 生视频（创作中心）                | `references/studio.md`          |
 | 看合同、下载文档、上传文件                  | `references/contracts-files.md` |
 | 报错了，查现象和原因                        | `references/troubleshooting.md` |
@@ -64,4 +65,4 @@ ech contract list / doc <ID>       看合同（只读）
 - 这份 skill 只讲客户侧。`ech admin …` 是平台运营命令，需要管理员角色，客户账号调用会被拒绝——Agent 不要去试。
 - 应用开通与积分消费：创作中心的扣费（模型单价、失败退款）已上线；**任务执行目前不消耗积分**，也没有第三方应用可开通——组织页的「应用与积分」面板只展示现状。平台更新后这里会改。
 
-<!-- skill-version: 0.8.4 -->
+<!-- skill-version: 0.8.5 -->
