@@ -1,6 +1,6 @@
 ---
 name: ech-short
-description: 「容易创造 · 容易短片」（short.davincat.com，ech short CLI）的短剧 / 短片制作管理技能：剧 → 集 → 分镜，读剧级设定（背景 / 故事大纲 / 角色 / 场景 / 风格）与剧本、写分镜、回传产物（平台 studio 或第三方 / 本地工具生成均可）、审核与发布包。用户提到「做短剧 / 短片」「建一部剧」「写分集 / 剧本」「拆分镜」「回传成片」「打回分镜」「发布包」「容易短片」时使用。
+description: 「容易创造 · 容易短片」（short.davincat.com，ech short CLI）的短剧 / 短片制作管理技能：剧 → 集 → 分镜，读剧级设定（背景 / 故事大纲 / 角色 / 场景 / 风格）与剧本、写分镜、回传产物（生成通道三选一：平台 studio / gflow CLI / Seedance，也可本地工具）、按模型写提示词（MiniMax H3 六段规范 / Seedance / Veo / omni 各有写法）、审核与发布包。用户提到「做短剧 / 短片」「建一部剧」「写分集 / 剧本」「拆分镜」「回传成片」「打回分镜」「发布包」「容易短片」「给分镜写提示词」时使用。
 ---
 
 # 容易短片 · 短剧 / 短片制作管理（`ech short`）
@@ -12,6 +12,8 @@ description: 「容易创造 · 容易短片」（short.davincat.com，ech short
 | 当前场景 | 读取这份文档 |
 |---|---|
 | 查完整子命令、参数、`--json` 字段、错误含义 | `references/cli-reference.md` |
+| 生成产物：用平台 studio 还是 gflow / Seedance，各要装什么 | `references/generation-backends.md` |
+| 给分镜写提示词：MiniMax H3 六段规范 / Seedance / Veo / omni 各模型写法 | `references/prompt-guides.md` |
 
 ## 标准工作流（Agent 驱动）
 
@@ -22,9 +24,10 @@ description: 「容易创造 · 容易短片」（short.davincat.com，ech short
 3. **读集与剧本**：`ech short episode list <剧ID>` → `ech short episode get <集ID>`（含梗概与剧本）→ 写 / 改剧本 `ech short episode script set <集ID> --file 剧本.md`（每次保存版本号 +1）。
 4. **看素材**：`ech short asset list <剧ID> [--category character|scene|prop|style|storyboard|other]`；缺素材 `ech short asset add <剧ID> --category … --name … --file …`（文件走 `short-file`，≤ 200 MiB）。
 5. **写分镜**：`ech short shot list <集ID>`；新增 `ech short shot add <集ID> --title … [--code E01] [--dur 10] --content … --camera … --dialogue … --prompt-file 提示词.txt`；关联参考素材 `ech short shot refs <分镜ID> --assets 素材ID1,素材ID2`。
-6. **生成并回传产物**：
-   - 平台路径：按分镜提示词用 `ech studio` 生图 / 生视频（扣组织积分；用法见 `ech-studio` skill），下载产物后回传。
-   - 外部路径：即梦 / 本地模型等生成后，直接 `ech short render upload <分镜ID> --file 产物.mp4 --source 即梦 --dur 10.1 [--note …]`；开始生成前可 `ech short shot generating <分镜ID>`。
+6. **生成并回传产物**（生成路线与提示词写法按 `references/generation-backends.md` 与 `references/prompt-guides.md`）：
+   - 平台路径：`ech studio` 生图 / 生视频（扣组织积分；用法见 `ech-studio` skill），产物下载后回传。
+   - gflow / Seedance / 本地路径：各自生成后 `ech short render upload <分镜ID> --file 产物.mp4 --source <来源> --dur 10.1 [--note …]`；开始生成前可 `ech short shot generating <分镜ID>`。
+   - 分镜的 `prompt` 字段按目标模型写法落提示词文件，`ech short shot add/update --prompt-file 提示词.txt` 存档。
    - 上传成功会新增一个产物版本（v1、v2…，自动选用最新）并把分镜状态置为「待审」；改选 `ech short render select <产物ID>`。
 7. **等人工审核**：分镜状态 `pending 待生成 / generating 生成中 / review 待审 / approved 已通过 / rejected 打回`。**不要自己替客户通过**；被打回时 `ech short shot list` 会显示 `打回原因`，据此重做再回传。客户动作：`ech short shot approve <分镜ID>` / `ech short shot reject <分镜ID> --reason "…"` / `ech short shot reopen <分镜ID>`。
 8. **发布包**（成片、三比例封面、三平台文案与发布记录，不自动分发）：
@@ -50,4 +53,4 @@ npx @niklauslu/ech-cli skill install --short   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.0 -->
+<!-- skill-version: 0.9.1 -->
