@@ -52,4 +52,4 @@ npx @niklauslu/ech-cli skill install --task   # 或重跑 npx skills add niklaus
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.2 -->
+<!-- skill-version: 0.9.3 -->

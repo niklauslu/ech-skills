@@ -36,6 +36,7 @@ ech org current                                 # 确认组织（短剧挂组织
 3. **写分镜提示词**（本 skill 的核心价值）：
    - MiniMax H3 → `references/prompt-h3.md`（六段规范 + 实战样例 + 生产纪律），空模板 `assets/prompt-templates/h3-ref2va-template.txt`；
    - Seedance / Veo / omni / 本地 → `references/prompt-other-models.md`（含速查表与模板）；
+   - 生图要素自检 → `references/prompt-image.md` 的八要素清单；
    - 存档：`ech short shot update <分镜ID> --prompt-file 提示词.txt`。
 4. 挂参考素材：`ech short shot refs <分镜ID> --assets 素材ID1,素材ID2`。
 
@@ -47,7 +48,7 @@ ech org current                                 # 确认组织（短剧挂组织
 
 ### 阶段五 · 审核与发布
 状态机 `pending → generating → review → approved / rejected`（打回必填原因，可 reopen）。**审核是人的动作，不要替客户通过**：`ech short shot approve / reject --reason / reopen`。
-发布包（成片 + 9:16/3:4/4:3 三封面 + 抖音/小红书/视频号三平台文案，只登记不自动分发）：`ech short publish get/set-final/set-cover/set-copy/record`。
+发布包（成片 + 9:16/3:4/4:3 三封面 + 抖音/小红书/视频号三平台文案，只登记不自动分发）：`ech short publish get/set-final/set-cover/set-copy/record`。封面规格与叙事/设定板/剪辑/响度等制作 SOP 见 `references/production-playbook.md`。
 
 ## 硬规则
 
@@ -74,4 +75,4 @@ npx @niklauslu/ech-cli skill install --short   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.2 -->
+<!-- skill-version: 0.9.3 -->

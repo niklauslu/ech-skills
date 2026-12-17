@@ -1,16 +1,26 @@
-Using the exact facial structure, identity, <<<发型>>> , and <<<瞳色/眼型>>> of the
-<<<人物称谓>>> in the reference image, elevate them into <<<风格与品质定语，如：an opulent,
-high-impact vertical dark-fantasy CG illustration with dramatic visual splendor>>>.
-<<<构图与姿态：如 framed from the waist up in a commanding three-quarter pose turning
-gracefully toward the viewer>>>.
-Wearing <<<服装逐件复述（材质 + 纹样 + 配饰），与角色设定同源>>>.
-<<<道具/点缀：前景与特效元素>>>.
-Behind them <<<背景：空间 + 光源方向与颜色>>>.
-The lighting is <<<戏剧化光源描述：方向 + 颜色 + 相互冲突关系>>>.
+# 生图提示词模板（按八要素组织，写完逐项自检）
 
-# 使用说明
+# 1 画风：艺术流派 + 媒材 + 视觉类型 + 美学主题 + 情感质地
+# 2 布局：画幅比例（9:16）+ 景别 + 视角 + 构图法则
+# 3 主体：人物（身份/外貌/年龄/神情/姿态）+ 服饰逐件（风格/材质/色彩/配饰/着装状态）
+# 4 动态：运动类型 + 张力层级 + 动作目的 + 互动关系
+# 5 场景：自然/人造/幻想环境 + 环境氛围（时间/情绪/人文气）
+# 6 细节：服装纹理 + 物件材质 + 微观细节 + 背景元素 + 道具陈设
+# 7 光影：主光源方向 + 颜色 + 轮廓光 + 明暗对比
+# 8 画质词：分辨率/比例 + 细节密度 + 负面项（zero text, no watermark）
+
+Using the exact facial structure, identity, <<<发型>>> , and <<<瞳色/眼型>>> of the
+<<<人物称谓>>> in the reference image, elevate them into <<<1 画风：风格与品质定语>>>.
+<<<2 布局：framed from … / composition notes>>>.
+Wearing <<<3 主体·服饰逐件复述（与角色设定同源）>>>.
+<<<4 动态：pose / action / interaction>>>.
+Behind them <<<5 场景：背景空间>>>.
+<<<6 细节：材质纹理与微观元素>>>.
+The lighting is <<<7 光影：方向 + 颜色 + 冲突关系>>>.
+<<<8 画质词：vertical 9:16, highly detailed, zero text, no watermark>>>.
+
+# 模式说明
 - 模式 A（已有形象升格）：保留第一句参考图锚定，逐件复述服装。
 - 模式 B（全新形象）：删第一句，从零完整描述脸型/发型/瞳色/服装。
 - 模式 C（补缺料三视图）：注明 front / side / back views of the same outfit,
   character sheet layout。
-- 竖屏 9:16；零中文字；措辞与 H3 六段 subject_definitions 同源。
