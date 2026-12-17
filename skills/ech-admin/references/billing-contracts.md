@@ -19,20 +19,10 @@ ech contract list / show <ID> / doc <ID> [--dir 目录]   # 客户侧只读
 - 一份有期限的合同就是订阅，平台不单独建订阅表。
 - 文档（正本 / 补充协议 / 附件 / 交付物）挂在合同或明细上，客户侧只读可下载。
 
-## 应用与开通（后台应用页）
+## 应用与开通（已移除）
 
-```
-ech admin app list / create --slug <标识> --name <名称> [--access all|granted] [--billing free|one_time|metered] [--price N]
-ech admin app update <ID> [...] / delete <ID>
-ech admin app grants <应用ID>                          # 开通列表
-ech admin app grant <应用ID> --org <组织ID> [--expires 2027-06-30]    # 不给到期 = 永久
-ech admin app revoke <应用ID> --org <组织ID>
-```
+> **应用机制已于 2026-12-17 整体移除**（迁移 0028 删 `applications` / `app_registrations` / `app_grants`）：`ech admin app …` 命令组已删除，后台不再有应用页与开通。第三方接入的唯一通道是 OAuth 客户端（`ech admin oauth …`）。创作中心 studio 所有组织默认可用，扣积分由服务层 `credits.consume` 按功能名直扣，不要自己写鉴权或直接改余额表。
 
-- 0.4 起合同与任务是平台自带功能（`/api/tasks`、`/api/contracts`），不再进 applications；0.7 起平台应用多了一个「创作中心 studio」（对所有组织开放，按模型单价扣积分）。
-- 默认应用与 studio 不能删除、不能改开放范围。
-- 应用接口的三步不能省：取当前组织 → `services.apps.usable` → 扣积分只用 `services.apps.spend`（见 `docs/APP-GUIDE.md`）。直接改余额表会绕过上限与防重。
+## 组织消费上限（已移除）
 
-## 组织消费上限
-
-组织在客户前台自己设（每月或总量），后台也能改：后台组织详情的应用面板里有上限编辑；扣费时先查上限再扣，免得扣了又退。
+单应用消费上限随应用机制一并移除（2026-12-17）。以后需要就加组织级上限。

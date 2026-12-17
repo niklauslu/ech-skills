@@ -9,15 +9,15 @@ description: 「容易创造」平台运营侧的 ech CLI 手册：用户 / 组�
 
 **按需读详情**（都在本目录 `references/` 下，用到哪份读哪份，不要一次全读）：
 
-| 要做的事 | 读这份 |
-| --- | --- |
-| 用户、邀请、组织、线索（含防注入规矩） | `references/users-orgs.md` |
-| 合同、积分、应用开通与上限 | `references/billing-contracts.md` |
-| 任务类型配置、任务记录（只读）、客户侧任务命令 | `references/tasks.md` |
-| AI 创作配置：渠道 / 模型 / 创作任务；客户侧 ech studio | `references/ai-studio.md` |
-| OAuth 客户端、站点配置与内容、日志、文件清理 | `references/platform.md` |
-| 容易学习：分类、讲师、课程、目录与课时 | `references/learn.md` |
-| 运行方式、环境与凭据、代授权、独立 e2e、已踩过的坑 | `references/dev-notes.md` |
+| 要做的事                                               | 读这份                            |
+| ------------------------------------------------------ | --------------------------------- |
+| 用户、邀请、组织、线索（含防注入规矩）                 | `references/users-orgs.md`        |
+| 合同、积分、应用开通与上限                             | `references/billing-contracts.md` |
+| 任务类型配置、任务记录（只读）、客户侧任务命令         | `references/tasks.md`             |
+| AI 创作配置：渠道 / 模型 / 创作任务；客户侧 ech studio | `references/ai-studio.md`         |
+| OAuth 客户端、站点配置与内容、日志、文件清理           | `references/platform.md`          |
+| 容易学习：分类、讲师、课程、目录与课时                 | `references/learn.md`             |
+| 运行方式、环境与凭据、代授权、独立 e2e、已踩过的坑     | `references/dev-notes.md`         |
 
 ## 登录：前后台双凭据槽
 
@@ -34,23 +34,22 @@ ech auth login --admin  # 管理员身份：打开运营后台确认页，凭据
 
 ## 命令 ↔ 后台页面总表
 
-| 命令族 | 对应后台功能 |
-| --- | --- |
-| `ech admin user …` | 用户页（含 `--max-orgs` 组织配额） |
-| `ech admin invitation …` | 平台邀请页（发注册邀请邮件） |
-| `ech admin org …` / `ech org …` | 组织页 / 客户侧组织管理 |
-| `ech lead …` | 线索页（状态、转化） |
-| `ech admin contract …` / `ech contract …` | 合同页 / 客户侧只读 |
-| `ech admin credits …` / `ech org billing` | 积分查看与调整 / 客户侧计费全貌 |
-| `ech admin app …` | 应用页（第三方应用与开通） |
-| `ech admin task-type …` / `ech admin task …` | 任务类型配置 / 任务记录（只读） |
-| `ech admin ai provider|model|tasks` | AI 创作配置页 |
-| `ech admin oauth …` | OAuth 客户端页 |
-| `ech admin setting|content …` | 站点配置 / 站点内容 |
-| `ech admin learn …` | 容易学习页（分类 / 讲师 / 课程 / 课时；`course open` 直接打开课程页） |
-| `ech admin log list` | 日志页（只读） |
-| `ech file upload` / `ech admin files cleanup` | 文件上传 / 清理 |
-| `ech studio …` | 创作中心（客户侧，扣积分） |
+| 命令族                                        | 对应后台功能                                                          |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| `ech admin user …`                            | 用户页（含 `--max-orgs` 组织配额）                                    |
+| `ech admin invitation …`                      | 平台邀请页（发注册邀请邮件）                                          |
+| `ech admin org …` / `ech org …`               | 组织页 / 客户侧组织管理                                               |
+| `ech lead …`                                  | 线索页（状态、转化）                                                  |
+| `ech admin contract …` / `ech contract …`     | 合同页 / 客户侧只读                                                   |
+| `ech admin credits …` / `ech org billing`     | 积分查看与调整 / 客户侧计费全貌                                       |
+| `ech admin task-type …` / `ech admin task …`  | 任务类型配置 / 任务记录（只读）                                       |
+| `ech admin ai provider                        | model                                                                 | tasks`              | AI 创作配置页 |
+| `ech admin oauth …`                           | OAuth 客户端页                                                        |
+| `ech admin setting                            | content …`                                                            | 站点配置 / 站点内容 |
+| `ech admin learn …`                           | 容易学习页（分类 / 讲师 / 课程 / 课时；`course open` 直接打开课程页） |
+| `ech admin log list`                          | 日志页（只读）                                                        |
+| `ech file upload` / `ech admin files cleanup` | 文件上传 / 清理                                                       |
+| `ech studio …`                                | 创作中心（客户侧，扣积分）                                            |
 
 每族的子命令、参数与注意点在对应的 reference 文件里。
 

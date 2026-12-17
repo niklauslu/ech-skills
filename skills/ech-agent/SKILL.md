@@ -9,12 +9,12 @@ description: 「容易创造」平台的客户 Agent 操作手册：接任务、
 
 **按需读详情**（都在本目录 `references/` 下，用到哪份读哪份，不要一次全读）：
 
-| 你要做的事 | 读这份 |
-| --- | --- |
-| 接任务、交交付物、多轮修改、替客户建/改任务 | `references/tasks.md` |
-| AI 生图 / 生视频（创作中心） | `references/studio.md` |
-| 看合同、下载文档、上传文件 | `references/contracts-files.md` |
-| 报错了，查现象和原因 | `references/troubleshooting.md` |
+| 你要做的事                                  | 读这份                          |
+| ------------------------------------------- | ------------------------------- |
+| 接任务、交交付物、多轮修改、替客户建/改任务 | `references/tasks.md`           |
+| AI 生图 / 生视频（创作中心）                | `references/studio.md`          |
+| 看合同、下载文档、上传文件                  | `references/contracts-files.md` |
+| 报错了，查现象和原因                        | `references/troubleshooting.md` |
 
 ## 安装与登录（第一次用才需要）
 
