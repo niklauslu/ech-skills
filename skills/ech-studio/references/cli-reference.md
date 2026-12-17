@@ -23,14 +23,14 @@ ech studio model omni --json
 ```
 
 ### `ech studio estimate`
-提交前零扣费预估积分。未传 `--resolution` 或 `--duration` 时按模型默认首档计算。
+提交前零扣费预估积分（含参考资源加价拆项）。未传 `--resolution` 或 `--duration` 时按模型默认首档计算。
 
 ```bash
-ech studio estimate --model nb3 --resolution 4K
-# 输出：闪象 Pro（nb3） · 4K → 预计消耗 17 积分
+ech studio estimate --model nb3 --resolution 4K --ref-images 6
+# 输出：闪象 Pro（nb3） · 4K → 预计消耗 18 积分（基础 17 + 参考图 +1）
 
-ech studio estimate --model omni --resolution 720p --duration 6 --json
-# 输出：{"model":"omni","modelName":"星流","kind":"video","pricingMode":"by_resolution_per_second","resolution":"720p","durationSec":6,"costCredits":60}
+ech studio estimate --model omni --resolution 720p --duration 6 --ref-video-sec 5 --json
+# 输出：{"model":"omni",...,"costCredits":70,"breakdown":{"baseCredits":60,"imageSurcharge":0,"audioSurcharge":0,"videoSurcharge":10,"totalCredits":70}}
 ```
 
 ---
@@ -47,8 +47,8 @@ ech studio estimate --model omni --resolution 720p --duration 6 --json
 | `--ratio <比例>` | 否 | 画面比例，如 `1:1`、`4:3`、`3:4`、`16:9`、`9:16`、`21:9` |
 | `--resolution <分辨率>` | 否 | 分辨率，如 `1K`/`2K`/`4K` 或 `360p`/`720p`/`1080p`（不传取首档） |
 | `--duration <秒数>` | 否 | 视频时长秒数，如 `4`/`6`/`8`（不传取首档） |
-| `--ref <文件ID,...>` | 否 | 已上传到本组织的参考图文件 ID（26 位 ULID，逗号分隔） |
-| `--ref-file <本地路径,...>` | 否 | 本地参考图路径（逗号分隔），CLI 自动以 `task-file` 用途上传到当前组织 |
+| `--ref <文件ID,...>` | 否 | 已上传到本组织的参考素材文件 ID（26 位 ULID，图片/视频/音频混合，逗号分隔，服务端按 MIME 自动归类） |
+| `--ref-file <本地路径,...>` | 否 | 本地参考素材路径（图片/视频/音频，逗号分隔），CLI 自动以 `studio-ref` 用途上传到当前组织并解析 MP4 时长（单文件 ≤ 15 MB） |
 | `--param <k=v,...>` | 否 | 扩展参数键值对，逗号分隔，CLI 自动按模型声明将 `boolean`/`number` 转类型 |
 | `--extra '<JSON>'` | 否 | 扩展参数 JSON 对象（与 `--param` 并用时 `--param` 优先） |
 | `--wait` | 否 | 阻塞轮询直到任务进入终态（`succeeded` / `failed` / `canceled`）；失败时退出码为 `1` |

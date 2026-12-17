@@ -80,4 +80,4 @@ ech studio create \
 - 没全局安装 `ech` 时，把命令前缀替换为 `npx @niklauslu/ech-cli`。
 - 需要以 JSON 解析结果时，给任意子命令加上 `--json`。
 
-<!-- skill-version: 0.7.5 -->
+<!-- skill-version: 0.7.6 -->
