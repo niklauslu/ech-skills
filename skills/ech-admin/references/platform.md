@@ -39,4 +39,20 @@ ech file upload <路径>                                  # 三步直传，输�
 ech admin files cleanup                                 # 手动触发清理（平时定时任务每天跑）
 ```
 
-审计动作覆盖后台每个写操作（`user.create`、`oauth_client.update`、`ai_provider.update`、`studio_task.create` …），排查「谁改了什么」先查这里。
+审计动作覆盖后台每个写操作（`user.create`、`oauth_client.update`、`ai_provider.update`、`studio_task.create`、`prospect.prompt.update`、`prospect.price.update` …），排查「谁改了什么」先查这里。
+
+## 容易获客（后台「容易获客」页）
+
+```bash
+ech admin prospect runs [--page 1] [--pageSize 20] [--json]   # 逐轮采集记录（只读，跨组织）
+ech admin prospect run show <运行ID> [--json]                 # 单轮详情：原始信号 + 机会的 aiModel/promptVersion
+ech admin prospect prompts [--json]                           # 判断提示词版本列表
+ech admin prospect prompt save --version v1 --kind judge \
+    --prompt-file ./prompt.txt [--schema '{}'] [--enabled]     # 新增/更新提示词（写审计）
+ech admin prospect price [--json]                             # 单价与试用额度
+ech admin prospect price set --unlock 1 [--judge 0] [--reply 0] [--trial 10]  # 改单价（写审计）
+```
+
+- 提示词和单价的每次写入都会记审计，`ech admin log list --action prospect.prompt.update`（或 `prospect.price.update`）能查到操作人和前后值。
+- `prospect-judge` 是平台侧判断用的**文本模型**，不是客户 Agent 用的浏览器模型；在 AI 配置页建 openai_compat 渠道与模型、code 填 `prospect-judge`。未配时信号仍入库，但不会生成机会、运行标失败、不扣积分。
+- 运行记录详情能定位误判属于哪一轮、哪个提示词版本与模型，影子评测/切换决策都靠它留痕。

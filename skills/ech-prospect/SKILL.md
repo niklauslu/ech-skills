@@ -69,4 +69,4 @@ npx @niklauslu/ech-cli skill install --prospect
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.10 -->
+<!-- skill-version: 0.9.11 -->
