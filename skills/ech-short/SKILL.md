@@ -36,10 +36,13 @@ ech org current                                 # 确认组织（短剧挂组织
 ### 阶段三 · 素材与分镜
 1. 备料：`ech short asset add` 传角色立绘 / 道具板 / 场景图（生图提示词写法见 `references/prompt-image.md`，模板 `assets/prompt-templates/image-template.txt`）。
 2. 拆分镜：`ech short shot add <集ID> --title … --content 画面 --camera 运镜 --dialogue 台词 [--dur 10]`。
-3. **写分镜提示词**（本 skill 的核心价值）：
-   - MiniMax H3 → `references/prompt-h3.md`（六段规范 + 实战样例 + 生产纪律），空模板 `assets/prompt-templates/h3-ref2va-template.txt`；
-   - Seedance / Veo / omni / 本地 → `references/prompt-other-models.md`（含速查表与模板）；
-   - 生图要素自检 → `references/prompt-image.md` 的八要素清单；
+3. **写分镜提示词**（本 skill 的核心价值——**每个模型有自己的提示词手册**，按目标模型读对应一册）：
+   - **MiniMax H3** → `references/prompt-h3.md`（六段规范 + 运镜词库 100 招 + 生产纪律 + 实战样例），模板 `assets/prompt-templates/h3-ref2va-template.txt`；
+   - **Seedance（即梦）** → `references/prompt-video-seedance.md`（中文一段成稿 + 首帧控制 + 模板）；
+   - **Veo（gflow）** → `references/prompt-video-veo.md`（英文一段 + 负面控制 + 对白策略）；
+   - **omni（平台星流）** → `references/prompt-video-omni.md`（中文 + 原生中文配音 + 参考图顺序语义）；
+   - **NB3 生图**（立绘 / 场景 / 分层 / 视差物料）→ `references/prompt-image-nb3.md`（八要素 + 三模式 + 形象锁 + 多图分工禁区），模板 `assets/prompt-templates/image-template.txt`；
+   - **本地 / 其他模型**（WanGP / Pika / ComfyUI）→ `references/prompt-other.md`；
    - 存档：`ech short shot update <分镜ID> --prompt-file 提示词.txt`。
 4. 挂参考素材：`ech short shot refs <分镜ID> --assets 素材ID1,素材ID2`。
 
@@ -79,4 +82,4 @@ npx @niklauslu/ech-cli skill install --short   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.9 -->
+<!-- skill-version: 0.9.10 -->
