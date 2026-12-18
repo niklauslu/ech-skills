@@ -46,6 +46,7 @@ ech admin files cleanup                                 # 手动触发清理（�
 ```bash
 ech admin prospect runs [--page 1] [--pageSize 20] [--json]   # 逐轮采集记录（只读，跨组织）
 ech admin prospect run show <运行ID> [--json]                 # 单轮详情：原始信号 + 机会的 aiModel/promptVersion
+ech admin prospect run shadow <运行ID> [--json]               # 影子评测：Clef 决策模型 vs 线上 LLM（只读，调用上游模型产生少量费用）
 ech admin prospect prompts [--json]                           # 判断提示词版本列表
 ech admin prospect prompt save --version v1 --kind judge \
     --prompt-file ./prompt.txt [--schema '{}'] [--enabled]     # 新增/更新提示词（写审计）
@@ -56,3 +57,5 @@ ech admin prospect price set --unlock 1 [--judge 0] [--reply 0] [--trial 10]  # 
 - 提示词和单价的每次写入都会记审计，`ech admin log list --action prospect.prompt.update`（或 `prospect.price.update`）能查到操作人和前后值。
 - `prospect-judge` 是平台侧判断用的**文本模型**，不是客户 Agent 用的浏览器模型；在 AI 配置页建 openai_compat 渠道与模型、code 填 `prospect-judge`。未配时信号仍入库，但不会生成机会、运行标失败、不扣积分。
 - 运行记录详情能定位误判属于哪一轮、哪个提示词版本与模型，影子评测/切换决策都靠它留痕。
+- 影子评测走 Cloudflare AI 渠道（`cf_ai`）：后台模型目录里可登记 `prospect-decision`（code）指向 Clef 模型，未登记时默认用 `@cf/cloudflare/clef-flash`；每轮最多采样 20 条，返回一致率、分歧样本、token 用量与平均延迟。它是决策模型，不生成 evidence/replyDraft，也不参与线上判断。
+- 平台侧文本判断模型（`prospect-judge`）在 AI 配置页新建时，类型选「文本判断」（`text`），渠道用 `openai_compat`；创作任务不接受 text 模型。
