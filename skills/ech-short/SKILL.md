@@ -23,9 +23,6 @@ ech org current                                 # 确认组织（短剧挂组织
 
 ## 流水线（五阶段，按当前所处阶段读对应手册）
 
-### 阶段〇 · 本地工作区
-制作素材保存在本地标准目录（`bible/` + `episodes/epXX/` + `assets/` + `out/`），**不上传 R2**；只有管理数据与交付产物写平台。目录规范、上传边界与「网页看本地数据」的说明见 `references/local-workspace.md`。
-
 ### 阶段一 · 建剧与设定
 `ech short project create` → 用 `ech short doc set` 补齐五类剧级资料：**background 背景 / outline 故事大纲 / characters 角色设定 / scenes 场景设定 / style 风格**。
 角色设定是后面一切提示词的措辞源头，写到「每件服饰有材质纹样」的粒度。命令细节见 `references/cli-reference.md`。
@@ -49,10 +46,9 @@ ech org current                                 # 确认组织（短剧挂组织
 - **gflow CLI**（Google Flow/Veo）或 **Seedance**（即梦）或 **本地工具**：按各自提示词写法生成；
 - 统一回传：`ech short shot generating <分镜ID>` → 生成 → `ech short render upload <分镜ID> --file 产物.mp4 --source <来源> --dur <秒>`（自动成为新版本并置「待审」）。
 
-### 阶段五 · 剪辑、审核与发布
+### 阶段五 · 审核与发布
 状态机 `pending → generating → review → approved / rejected`（打回必填原因，可 reopen）。**审核是人的动作，不要替客户通过**：`ech short shot approve / reject --reason / reopen`。
-全部分镜 `approved` 后进入剪辑：两条路线（HyperFrames 推荐路线 / ffmpeg 轻量管线）与响度母带硬标准见 `references/editing-guide.md`；封面规格与叙事/设定板/配乐等制作 SOP 见 `references/production-playbook.md`。
-发布包（成片 + 9:16/3:4/4:3 三封面 + 抖音/小红书/视频号三平台文案，只登记不自动分发）：`ech short publish get/set-final/set-cover/set-copy/record`。
+发布包（成片 + 9:16/3:4/4:3 三封面 + 抖音/小红书/视频号三平台文案，只登记不自动分发）：`ech short publish get/set-final/set-cover/set-copy/record`。封面规格与叙事/设定板/剪辑/响度等制作 SOP 见 `references/production-playbook.md`。
 
 ## 硬规则
 
@@ -79,4 +75,4 @@ npx @niklauslu/ech-cli skill install --short   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.5 -->
+<!-- skill-version: 0.9.6 -->
