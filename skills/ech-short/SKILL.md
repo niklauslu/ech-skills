@@ -23,6 +23,9 @@ ech org current                                 # 确认组织（短剧挂组织
 
 ## 流水线（五阶段，按当前所处阶段读对应手册）
 
+### 阶段〇 · 本地工作区
+制作素材保存在本地标准目录（`bible/` + `episodes/epXX/` + `assets/` + `out/`），**不上传 R2**；只有管理数据与交付产物写平台。目录规范、上传边界与「网页看本地数据」的说明见 `references/local-workspace.md`。
+
 ### 阶段一 · 建剧与设定
 `ech short project create` → 用 `ech short doc set` 补齐五类剧级资料：**background 背景 / outline 故事大纲 / characters 角色设定 / scenes 场景设定 / style 风格**。
 角色设定是后面一切提示词的措辞源头，写到「每件服饰有材质纹样」的粒度。命令细节见 `references/cli-reference.md`。
@@ -76,4 +79,4 @@ npx @niklauslu/ech-cli skill install --short   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.4 -->
+<!-- skill-version: 0.9.5 -->
