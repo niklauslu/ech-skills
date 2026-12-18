@@ -108,3 +108,46 @@ N/A
 3. 填 `assets/prompt-templates/h3-ref2va-template.txt`（每个 `<<<…>>>` 占位符都替换掉），措辞全部取自角色设定原文。
 4. 自检三件事：① 每个段落 Subject 特征是否逐件复述；② 中文字是否已改为留白方案；③ `non_diegetic_music` 是否 N/A。
 5. `ech short shot update <分镜ID> --prompt-file 成稿.txt` 存档，再走生成路线。
+
+
+## 运镜词库（100 招实测：通过率 50% → 92.2% 的五条规矩）
+
+六段规范之外，**镜头运动词的写法直接决定成片可用率**。来源：100 招 AI 运镜实测（公众号 Huangserva学AI），完整词库见其飞书公开文档。
+
+### 提示词骨架（每条运镜模板都是这个形状）
+
+```
+<焦段/机位定语>, <光线/场景定语>, zero text, 1x speed. [Shot 1] <运镜名（英文术语）>.
+<0.0s 起点> ; <时间戳> <运动过程（带速度/轨迹词）>; <时间戳> <落点>. Single uncut take.
+```
+
+要点：①镜头术语用英文（slow dolly-in / whip-tilt / orbit / FPV…）；②每个运动节点带时间戳；③结尾 `Single uncut take`（一次成镜不切）；④`zero text` 常驻。
+
+### 五条避坑规矩（把通过率从 50% 拉到 92.2%）
+
+1. **前景遮挡压在 1 秒内**：穿门 / 柱子擦镜，起幅遮挡别超 1/3 画面，加 `clears completely within 0.8s, zero blackout`（防黑屏 2 秒像断片）。
+2. **城市夜景别写文字招牌**：招牌必出乱码。改「无字灯管、玻璃反光和光斑」+ `zero text, no signboards, no lettering anywhere`。
+3. **大环绕优先单主体**：纯文生双人 360° 易串色回摆。单主体加 `strictly unidirectional orbit without reversing`；双人先挂参考图、拆 180° 单向半弧。
+4. **甩镜只在同一光区单向甩一次**：跨双光区来回甩易成硬切，加 `0.6s continuous motion blur smear`。
+5. **侧面跟拍放宽街、写死 90° 侧影**：窄巷易被吸成正后追拍。换宽街 / 公路 + `strict 90-degree side profile parallel tracking`。
+
+### 常用运镜速查（写分镜 camera 字段时从这里挑）
+
+| 类别 | 招式（英文运镜词） |
+| --- | --- |
+| 推拉 | slow dolly-in / crash dolly-in / pass-through push（穿门，遮挡 <0.7s）/ reveal pull-back / slider push |
+| 摇移 | locked tripod pan L-to-R / vertical tilt-up reveal / lateral truck（strict 90-degree side profile）/ counter-move truck |
+| 环绕 | unidirectional 360° orbit（单主体）/ 180° half-arc orbit（双人）/ ascending spiral orbit / counter-rotating orbit |
+| 升降 | pure vertical pedestal-up（zero pitch）/ crane pull-out / strict 90° top-down vertical drop-in |
+| 跟拍 | trailing follow / parallel side track / crowd-weave gimbal track / steadicam OTS walk-and-talk（别写停顿） |
+| 甩镜转场 | whip-tilt with 0.6s motion blur / object-pass wipe（<0.6s，同场景换季节）/ frame-through push |
+| 变焦 | dolly zoom（dolly-back + zoom-in 同速率）/ rack focus fore-to-back / optical crash-zoom |
+| 主观 | walking POV（step bounce）/ SnorriCam（机位锁胸前）/ first-person parkour vault POV |
+| 航拍 | FPV cliff dive / drone pull-back ascend reveal / drone cloud-break reveal <0.8s |
+| 特效 | speed ramp（1.5x→0.15x→1.5x）/ bullet-time orbit（frozen rain）/ reverse-time pull-back |
+
+### 适用边界（三条别硬套）
+
+1. 双人近身打斗 360° 环绕：纯文生易串色变形——改单人挥招或挂参考图拆 180° 半弧。
+2. 单镜跨亮暗双光区来回甩：第二甩必成硬切——拆两段单向甩后期接。
+3. 空旷纯色背景写高速掠飞 / 微弧：缺前景参照物会被压成慢推——先补前景立柱 / 芦苇 / 护栏再写速度词。
