@@ -84,4 +84,4 @@ ech studio wait <任务ID> [--out ./outputs]
 ech studio list / info <任务ID> / download <任务ID> [--dir 目录] / cancel <任务ID>
 ```
 
-提交即扣积分、失败自动退；产物自动转存平台 R2，`download` 或 `--out` 拉到本地。完整 CLI 手册见 `docs/STUDIO-CLI.md`，给客户 Agent 的手册在 `skills/ech-agent/references/studio.md`。
+提交即扣积分、失败自动退；产物自动转存平台 R2，`download` 或 `--out` 拉到本地。完整 CLI 手册见 `docs/STUDIO-CLI.md`，给客户 Agent 的手册在 `skills/ech-console/references/studio.md`。

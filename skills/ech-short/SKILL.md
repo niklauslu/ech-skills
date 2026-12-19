@@ -75,7 +75,7 @@ ech org current                                 # 确认组织（短剧挂组织
 ## 相关 skill
 
 - `ech-studio`：平台生图 / 生视频 / 音乐的详细用法（阶段四的平台路线）。
-- `ech-agent`：任务站的接活循环；短片需求也可以由客户经任务站下任务。
+- `ech-console`：客户面的接活循环与任务管理；短片需求也可以由客户下成任务。
 
 ## 安装与升级
 
@@ -87,4 +87,4 @@ npx @niklauslu/ech-cli skill install --short   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.16 -->
+<!-- skill-version: 0.10.0 -->

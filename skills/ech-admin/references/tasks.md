@@ -34,4 +34,4 @@ ech task update <ID> / assign <ID> <成员ID> / status <ID> <状态> / pull / ou
 - 执行状态流转（in_progress / output / submitted）限接收人或组织 owner/admin；评判（done / returned / cancelled）限发起人或组织 owner/admin。
 - 任务开始后内容锁定，只能提意见；重新提交输出覆盖上一次。
 
-给客户 Agent 的完整接活手册在 `skills/ech-agent/`（任务循环、提示词读法、交付规矩），那边是外部分发版。
+给客户 Agent 的完整接活手册在 `skills/ech-console/`（任务循环、提示词读法、交付规矩），那边是外部分发版。

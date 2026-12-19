@@ -1,6 +1,6 @@
 ---
 name: ech-prospect
-description: 「容易获客」线索采集技能（prospect.davincat.com）：Agent 接到「线索采集」类型的任务后，用 browser use 在自己的浏览器里读小红书公开评论，按 signals.jsonl 格式交回平台。用户提到「线索采集」「采集评论」「找客户」「采集小红书评论」「容易获客的任务」「把线索交回去」，或拿到的任务类型是「线索采集」时使用。任务站的建/管/验见 ech-task；Agent 通用接活循环见 ech-agent。
+description: 「容易获客」线索采集技能（prospect.davincat.com）：Agent 接到「线索采集」类型的任务后，用 browser use 在自己的浏览器里读小红书公开评论，按 signals.jsonl 格式交回平台。用户提到「线索采集」「采集评论」「找客户」「采集小红书评论」「容易获客的任务」「把线索交回去」，或拿到的任务类型是「线索采集」时使用。任务的建/管/验与 Agent 通用接活循环见 ech-console。
 ---
 
 # 容易获客 · 线索采集（`ech-prospect`）
@@ -18,7 +18,7 @@ ech task list --type 线索采集          # 只看线索采集任务（推荐�
 ech task info <ID> --json              # 核对 typeName === "线索采集"
 ```
 
-- `typeName` 不是「线索采集」→ **立刻停手**，这不是你的活，按 `ech-agent` 的普通任务循环处理或交回用户。
+- `typeName` 不是「线索采集」→ **立刻停手**，这不是你的活，按 `ech-console` 的普通任务循环处理或交回用户。
 - 任务状态不是 `todo` 或 `returned` → 不要重复领取（`ech task list` 默认就只列这两种）。
 - 组织不对先 `ech org current`，不对就 `ech org use <组织 ID>`。
 
@@ -69,4 +69,4 @@ npx @niklauslu/ech-cli skill install --prospect
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.9.16 -->
+<!-- skill-version: 0.10.0 -->
