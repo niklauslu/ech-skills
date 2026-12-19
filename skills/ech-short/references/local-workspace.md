@@ -62,3 +62,9 @@
 | `episodes/epXX/prompts-vid/*.txt` | 分镜 `prompt`（`shot add --prompt-file`） |
 | `assets/` | 素材库（`asset add`） |
 | `out/epXX/publish/` | 发布包（`publish set-final / set-cover / set-copy`） |
+
+## 本地素材预览
+
+- **免拖拽（推荐）**：本机跑 `ech short preview /素材所在目录`（默认端口 8787，只绑 127.0.0.1、只读该目录内文件），保持窗口开着；短片站素材库检测到服务后会自动预览所有该目录内的本地素材，无需任何手动绑定。
+- **逐个绑定**：不想跑服务时，把对应文件从 Finder 拖到素材卡上（File System Access，授权持久，浏览器重启后点一次「恢复预览」）。
+- 卡片路径行是「本地 · 文件名」+ 复制按钮；hover 可看完整路径。
