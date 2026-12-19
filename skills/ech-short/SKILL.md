@@ -34,7 +34,10 @@ ech org current                                 # 确认组织（短剧挂组织
 `ech short episode add` 建集（自动编号）→ `ech short episode script set <集ID> --file 剧本.md`（每次保存版本号 +1）。
 
 ### 阶段三 · 素材与分镜
-1. 备料：`ech short asset add` 传角色立绘 / 道具板 / 场景图（生图提示词写法见 `references/prompt-image.md`，模板 `assets/prompt-templates/image-template.txt`）。
+1. 备料（先人后景、人景分离）：
+   - **人物设定图（必做）**：先为每个主要角色（及不同年龄段）生成标准设定板——包含 **脸部特写 + 正/侧/背三视图 + 关键服饰/配饰/表情等其他设定**（16:9 纯暖灰底、无文字）；
+   - **场景单独生成（必做）**：人物设定定稿后，对每个核心空间**单独生成无人宽景空镜图**，并严格按不同时空/叙事层的色调基调区分（如现实清冷 / 闪回复古 / 穿越温暖活力）；
+   - **道具板**：核心道具合并或单独出图；全部经 `ech short asset add --path` 登记进素材库（生图规范见 `references/production-playbook.md` 与 `references/prompt-image-nb3.md`，模板 `assets/prompt-templates/image-template.txt`）。
 2. 拆分镜：`ech short shot add <集ID> --title … --content 画面 --camera 运镜 --dialogue 台词 [--dur 10]`。
 3. **写分镜提示词**（本 skill 的核心价值——**每个模型有自己的提示词手册**，按目标模型读对应一册）：
    - **MiniMax H3** → `references/prompt-h3.md`（六段规范 + 运镜词库 100 招 + 生产纪律 + 实战样例），模板 `assets/prompt-templates/h3-ref2va-template.txt`；
