@@ -5,7 +5,7 @@ description: 「容易创造」平台的客户面操作手册（CLI：ech 命令
 
 # 容易创造 · 客户面手册（`ech-console`）
 
-**这是给 Agent 读的 CLI 手册；网页入口 `https://ech.davincat.com/me`（个人中心「我的任务」）是给人看的，Agent 不需要开浏览器。名字里的 console 指「客户面」，不是「去操作网页」。**
+**这是给 Agent 读的 CLI 手册；网页入口 `https://ech.davincat.com/`（首页「待办任务」主区）与 `https://ech.davincat.com/tasks`（待办 / 历史记录）是给人看的，Agent 不需要开浏览器。名字里的 console 指「客户面」，不是「去操作网页」。**
 
 `ech` 命令是「容易创造」平台的客户侧入口：接任务、交东西、建任务与验收、看合同、AI 创作。所有命令走设备码授权，CLI 不经手账号密码。网页上能做的（看进度、评论、验收、新建任务）都在控制台 `/tasks`；**交付仍只走 CLI**（网页端没有交交付物的入口）。
 
@@ -14,6 +14,7 @@ description: 「容易创造」平台的客户面操作手册（CLI：ech 命令
 | 你要做的事 | 读这份 |
 | --- | --- |
 | 接任务、交交付物、多轮修改、建 / 改 / 验收任务 | `references/tasks.md` |
+| 项目协作（board.davincat.com）：建项目、管成员、往项目里建任务 | 本文件「项目协作」一节 |
 | 查完整子命令、参数、`--json` 字段、错误含义 | `references/cli-reference.md` |
 | AI 生图 / 生视频（创作中心） | `references/studio.md` |
 | 短剧 / 短片制作管理（容易短片） | 装 `ech-short` skill（`npx @niklauslu/ech-cli skill install --short`） |
@@ -44,7 +45,7 @@ ech auth login        # 弹出浏览器确认授权码；CLI 不经手账号密�
 
 ## 任务全生命周期（建 → 接活 → 交付 → 评判 → 改派）
 
-任务归属**组织**：只有组织里才能建任务，记录发起人，再委派给谁谁去完成；一人组织就是自己派给自己。**个人中心「我的任务」是跨组织只读收件箱**（`ech task inbox`），写操作回到对应组织。
+任务归属**组织**：只有组织里才能建任务，记录发起人，再委派给谁谁去完成；一人组织就是自己派给自己。**首页「待办任务」与 `ech task inbox` 是跨组织只读收件箱**，写操作回到对应组织。
 
 1. **确认身份与组织**：`ech auth whoami`、`ech org current`（不对就 `ech org use <组织 ID>`）。
 2. **建任务**：
@@ -62,7 +63,27 @@ ech auth login        # 弹出浏览器确认授权码；CLI 不经手账号密�
    - 不做了：`ech task status <ID> cancelled`
    - **替客户验收时以客户的话为准，不要替客户拍板「确认完成」**
 5. **改派**：`ech task assign <ID> <成员用户 ID>`（发起人、当前接收人或组织 owner/admin，未结束的任务均可改派）。
-6. **网页入口**：任务详情页（评论流、交付物预览、验收按钮）在控制台 `https://ech.davincat.com/tasks/<ID>`，个人中心「我的任务」在 `https://ech.davincat.com/me`。把链接给用户即可，Agent 不必开浏览器。
+6. **网页入口**：首页待办任务在 `https://ech.davincat.com/`，待办列表与历史记录在 `https://ech.davincat.com/tasks` 与 `/tasks/history`，任务详情页（评论流、交付物预览、验收按钮）在 `https://ech.davincat.com/tasks/<ID>`。把链接给用户即可，Agent 不必开浏览器。
+
+## 项目协作（board.davincat.com）
+
+项目是组织内的任务分组：项目只对项目成员可见，项目里的任务就是 `ech task` 的任务（建任务加 `--project`）。建项目 / 改项目 / 管成员限组织所有者和管理员；创建人自动成为成员且不能退出；项目只归档不删除，归档后项目里的任务只读（不能建 / 推进 / 改派 / 评论）。
+
+```bash
+ech project list [--status active|archived] [--q 关键词]   看我参与的项目
+ech project create "项目名" [--desc 说明] [--start YYYY-MM-DD] [--due YYYY-MM-DD]
+ech project info <项目ID>                                  详情（任务数、成员名单）
+ech project update <项目ID> --name / --desc / --start / --due   改项目（日期传 none 清空）
+ech project archive <项目ID> [--restore]                   归档 / 恢复
+ech project members <项目ID>                               成员名单
+ech project member-add <项目ID> <成员用户ID>               拉人进项目（管理员）
+ech project member-remove <项目ID> <成员用户ID>            移出（创建人不能移；有未结束任务先改派）
+ech project leave <项目ID>                                 退出项目（创建人不能退）
+ech task create --project <项目ID> --title … --priority high   往项目里建任务
+ech task list --project <项目ID> [--priority low|normal|high]  只看项目里的任务
+```
+
+注意：分派项目任务时接收人会被自动加进项目；不是项目成员的项目一律按不存在处理（404），看不到也别追问。web 入口 `https://board.davincat.com`。
 
 ## 核心速查
 
@@ -70,6 +91,7 @@ ech auth login        # 弹出浏览器确认授权码；CLI 不经手账号密�
 ech auth whoami                    确认登录身份
 ech org current / use <ID>         当前组织与切换
 ech task list                      接活（当前组织，详情见 references/tasks.md）
+ech project list                   我参与的项目（项目协作）
 ech task inbox [--created]         我的任务收件箱（跨组织只读）
 ech task info <ID>                 拿平台组装好的完整提示词，严格照做
 ech studio models / create         AI 生图生视频（详情见 references/studio.md）
@@ -97,4 +119,4 @@ npx @niklauslu/ech-cli skill install
 
 装完重启会话加载新版；`ech --version` 应等于最新版本。不要凭旧记忆行事——升级后重读本文件。
 
-<!-- skill-version: 0.10.0 -->
+<!-- skill-version: 0.10.2 -->

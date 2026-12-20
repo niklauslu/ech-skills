@@ -5,7 +5,7 @@
 ## list — 列任务
 
 ```
-ech task list [--status todo|in_progress|submitted|done|returned|cancelled] [--all] [--created]
+ech task list [--status …] [--all] [--created] [--project <项目ID>] [--priority low|normal|high]
               [--assignee <成员用户ID>] [--q <关键词>] [--page 1] [--page-size 20]
 ```
 
@@ -34,7 +34,7 @@ ech task types
 ## create — 建任务
 
 ```
-ech task create [--type <类型名或ID>] --title <标题> [--brief <诉求文本>] [--brief-file <诉求.md>]
+ech task create [--type <类型名或ID>] [--project <项目ID>] [--priority low|normal|high] --title <标题> [--brief <诉求文本>] [--brief-file <诉求.md>]
                 [--file <资料文件>]...（可重复） [--inputs '<JSON>'] [--outputs '<JSON>']
                 [--due YYYY-MM-DD] [--assignee <成员用户ID>]
 ```
@@ -117,7 +117,7 @@ todo ──in_progress──> submitted ──done（验收通过，终态）
 
 ## 网页入口
 
-控制台（`https://ech.davincat.com`）：个人中心「我的任务」在 `https://ech.davincat.com/me`，任务详情页（评论流、交付物预览、验收按钮）在 `https://ech.davincat.com/tasks/<ID>`。CLI 没有浏览类界面，需要用户在网页上看/点时把链接给用户；网页端没有交付入口，交付仍走 `ech task output`。
+控制台（`https://ech.davincat.com`）：首页「待办任务」在 `/`，待办列表与历史记录在 `/tasks` 与 `/tasks/history`，任务详情页（评论流、交付物预览、验收按钮）在 `/tasks/<ID>`。CLI 没有浏览类界面，需要用户在网页上看/点时把链接给用户；网页端没有交付入口，交付仍走 `ech task output`。
 
 ## 获客 · 开始一轮采集
 
@@ -126,3 +126,25 @@ ech prospect run start <获客目标ID> [--assignee <成员用户ID>]
 ```
 
 经任务内核建一条「线索采集」任务（模块专用类型）+ 采集轮次；可指定组织成员执行，不传默认发起人自己。
+
+## project — 项目协作（board.davincat.com）
+
+项目是组织内的任务分组；项目只对项目成员可见，归档后项目里的任务只读。建 / 改 / 管成员限组织所有者和管理员。
+
+```
+ech project list [--status active|archived] [--q <关键词>] [--json]
+ech project create <名称> [--desc <说明>] [--start YYYY-MM-DD] [--due YYYY-MM-DD] [--json]
+ech project info <项目ID> [--json]
+ech project update <项目ID> [--name <名称>] [--desc <说明>] [--start YYYY-MM-DD|none] [--due YYYY-MM-DD|none] [--json]
+ech project archive <项目ID> [--restore] [--json]
+ech project members <项目ID> [--json]
+ech project member-add <项目ID> <成员用户ID> [--json]
+ech project member-remove <项目ID> <成员用户ID> [--json]
+ech project leave <项目ID>
+```
+
+- 创建人自动成为成员且不能退出（leave / member-remove 都会被拒）。
+- member-remove 前先确认该成员在项目里没有未结束任务，否则 409「先改派」。
+- 归档项目里的任务：建 / 推进 / 改派 / 评论都会 409「项目已归档，恢复后才能操作」。
+- 分派项目任务给某人时，对方自动成为项目成员。
+- 错误：404 → 项目不存在或你不是成员（按不存在处理）；403 → 不是组织所有者 / 管理员。

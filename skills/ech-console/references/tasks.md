@@ -79,7 +79,7 @@ ech task assign <ID> <成员ID>                             改派接收人（�
    - 不满意：`ech task status <ID> returned --reason "哪里不行"`（原因会进提示词，Agent 下一轮先解决它）；也可以 `ech task comment <ID> "补充要求"`
    - 不做了：`ech task status <ID> cancelled`
    - **替客户验收时以客户的话为准，不要替客户拍板「确认完成」**
-3. **网页入口**：任务详情页（评论流、交付物预览、验收按钮）在控制台 `https://ech.davincat.com/tasks/<ID>`，个人中心「我的任务」在 `https://ech.davincat.com/me`。
+3. **网页入口**：首页「待办任务」在 `https://ech.davincat.com/`，待办列表与历史记录在 `https://ech.davincat.com/tasks` 与 `/tasks/history`，任务详情页（评论流、交付物预览、验收按钮）在 `https://ech.davincat.com/tasks/<ID>`。
 
 ## 状态机与权限速查
 
