@@ -76,7 +76,7 @@ ech admin learn home set [--course-ids <ID[,ID…]>] [--series-ids <ID[,ID…]>]
 ## 目录与课时
 
 ```
-ech admin learn course outline <课程ID>                              # 看整棵树
+ech admin learn course outline <课程ID> [--json]                     # 看整棵树（--json 输出含 id / status / 正文 / 视频字段的 JSON）
 ech admin learn course outline-set <课程ID> --file <tree.json>       # 整棵树一次保存
 ech admin learn course lesson-add <课程ID> --title <标题> [--parent <章ID>] [--md-file <正文.md>] [--video-file-id <文件ID>] [--placeholder]
 ech admin learn course lesson-remove <课程ID> <节点ID>
@@ -84,6 +84,7 @@ ech admin learn course lesson-update <节点ID> [--title <标题>] [--md-file <�
 ```
 
 - 目录是树：章（chapter）只分组，课时（lesson）是叶子，课时下面不能再挂东西；最多 3 层。
+- `outline` 加 `--json` 输出完整目录树（节点含 `id`、`kind`、`lessonType`、`status`、`title`、`contentMd`、`videoFileId`、`children` 等），方便脚本读章与课时的 UUID 和状态。
 - `outline-set` 的 JSON 是数组或 `{ "nodes": [...] }`；节点带 `id` 是改已有节点，不带 `id` 是新增；每个节点可带 `status: "published" | "placeholder"`（默认 `published`）。
 - 课时不再分「图文 / 视频」两种类型：`lessonType` 按有没有绑视频自动推导（有视频为 `video`，否则 `markdown`）。一节可以同时有正文和视频，前台两个都显示。视频用 `ech admin files upload <文件> --purpose lesson-video` 传（MP4，≤ 200 MiB），再用 `--video-file-id` 绑定。
 - **「制作中」占位**：课时或章标成 `placeholder` 后，自己及整棵子树都按占位处理——前台显示「制作中」提示、不显示正文与视频、不计入课时数、不进上下节、不记最近学习，学员也不能标记学完。后台和 CLI 的树里会标「（制作中）」。课程或系列下有占位内容时，前台卡片与系列页带「制作中」标识；课程 `lessonCount` 只算已发布课时，`placeholderCount` 另计。
