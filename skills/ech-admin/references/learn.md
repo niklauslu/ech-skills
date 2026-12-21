@@ -1,8 +1,130 @@
-# 容易学习：分类、讲师、课程、系列与首页配置
+# 容易学习：如何添加课程，分类、讲师、课程、系列与首页配置
 
 后台「容易学习」页与 CLI 共用同一套接口。内容关系：**分类是课程标签（多选，学员端叫「方向」）**，**系列是课程包（按顺序编排多门课程）**，课程 → 目录（章 / 课时）。课时正文是 Markdown，可另挂一段讲解视频（MP4）；还没做完的章或课时标成「制作中」占位，前台不显示正文与视频、不计课时数。学习站是公开站点 `learn.davincat.com`，课程与系列发布后才会对外可见。
 
 > 学员侧（浏览方向 / 系列 / 课程、读课时、看进度、`ech learn done`）用 `ech learn …`，见 `skills/ech-learn/`；本手册只讲运营侧管理与录课。
+> **要新加一门课 / 加一节课，直接看下一节「如何添加课程（录课规则与步骤）」**；下面各节是命令参数参考。
+
+## 如何添加课程（录课规则与步骤）
+
+### 1. 先定层级：课程 → 章 → 课时
+
+- **总体规划里的「章」= learn 上的一门课程；总体规划里的「节」= learn 上的一章；课时挂在章下面。** 不要把「节」直接建成课时（否则系统会自动套一个「第 1 章 课程内容」）。
+- 目录是树：章（`chapter`）只分组，课时（`lesson`）是叶子，课时下面不能再挂东西；最多 3 层。
+- 课时 = Markdown 正文 + 可选讲解视频，两者可同时有；`lessonType` 按有没有绑视频自动推导（有视频 `video`，否则 `markdown`），不再有「图文 / 视频」两种类型，也没有 `--type`。
+- **「制作中」占位**：还没做完的章或课时标成 `placeholder`。占位按祖先继承——章标占位，整棵子树都算占位。前台显示「制作中」、不给正文与视频、不计课时数、不进上下节、不记最近学习、学员不能标记学完；带占位的课程/系列卡片与系列页带「制作中」标识，首页自动补位跳过它们（手动配置的照常显示）。
+
+### 2. 录课五步
+
+**① 准备素材**
+
+```bash
+ech auth login --admin                                                     # 管理身份
+ech admin files upload <配图.png> --purpose lesson-image                    # 返回地址，直接写进正文
+ech admin files upload <视频.mp4> --purpose lesson-video                    # MP4 ≤ 200 MiB，返回文件 ID
+ech admin files upload <封面.png> --purpose case-cover                      # 课程/系列封面，返回文件 ID
+```
+
+- 平台文件（`ownerType: site`）用 `ech admin files upload`；`ech file upload` 是客户身份，传不了课程素材。
+- `lesson-image`：PNG / JPEG / WebP，≤ 5 MiB，公开可访问；命令会直接打印一行 `![说明](地址)`，贴进正文即可。正文写 `/files/…` 或完整地址都行，学习站会自动把 `/files/…` 补成 API 根地址。
+- 封面安全区：课程封面按 4:3 / 16:10、系列封面按 16:9 裁切，标题等关键内容放中心安全区（后台课程/系列编辑页有裁切指引）。
+- 讲解视频可选；有就传 `lesson-video`，没有就只写正文。
+
+**② 建课程（草稿）**
+
+```bash
+ech admin learn category list                                              # 取分类 ID（课程至少挂一个分类）
+ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID[,分类ID…]> \
+  [--summary <简介>] [--instructor-id <讲师ID>] [--access-type public|login] [--cover-file-id <封面文件ID>] --json
+```
+
+- 记下返回的课程 `id`；`--slug` 全局唯一（小写字母、数字、中划线），学员页地址是 `/courses/<slug>`。
+- 新建是草稿，排好目录再发布；`--access-type` 只有 `public`（公开）与 `login`（登录可见），`paid` 是预留、写不进。
+
+**③ 排目录（章 + 课时）**
+
+```bash
+ech admin learn course outline <课程ID> --json                             # 看整棵树，取章 / 课时 ID
+ech admin learn course outline-set <课程ID> --file <tree.json>             # 整棵树一次保存（加章、调顺序用它）
+ech admin learn course lesson-add <课程ID> --title <标题> --parent <章ID> [--md-file <正文.md>] [--video-file-id <文件ID>] [--placeholder]
+ech admin learn course lesson-update <节点ID> [--title <标题>] [--md-file <正文.md>] [--status published|placeholder]
+ech admin learn course lesson-remove <课程ID> <节点ID>                     # 删课时或章（连同学员进度）
+```
+
+- **加章只能用 `outline-set`**（JSON 里加一个 `{"kind":"chapter","title":"…","children":[…]}`，或后台「容易学习」页目录编辑）；`lesson-add` 只加课时。
+- `outline-set` 的 JSON 是数组或 `{ "nodes": [...] }`：节点带 `id` 是改已有节点（没改的节点也要带上原 `id`，否则会被当成新增），不带 `id` 是新增；节点可带 `status: "published" | "placeholder"`（默认 `published`）。示例：
+
+```json
+{
+  "nodes": [
+    {
+      "kind": "chapter",
+      "title": "前言：从聊天 AI 到干活 AI",
+      "children": [
+        {
+          "kind": "lesson",
+          "lessonType": "markdown",
+          "title": "从聊天 AI 到干活 AI",
+          "contentMd": "## 先想一件你自己的活\n\n…",
+          "status": "published"
+        }
+      ]
+    },
+    {
+      "kind": "chapter",
+      "title": "AI 的背景与发展",
+      "status": "placeholder",
+      "children": [
+        { "kind": "lesson", "lessonType": "markdown", "title": "AI 的背景与发展", "status": "placeholder" }
+      ]
+    }
+  ]
+}
+```
+
+- **整树保存会重排节点，课时 ID 可能变**：改完用 `outline` 或 `ech learn course <slug>` 现查，不要抄旧 ID。
+- 占位章下面留一个同名占位课时当「以后要写的那一节」的坑位即可。启用某章时，把章和它下面要发布的课时都改回 `published`：`lesson-update <章ID> --status published` + `lesson-update <课时ID> --status published --md-file <正文.md>`（章还是占位时，课时改成 `published` 前台也仍按占位处理）。
+- 课时正文单独存：改字用 `lesson-update <课时ID> --md-file <正文.md>`，不用重传整棵树。
+
+**④ 发布课程**
+
+```bash
+ech admin learn course publish <课程ID>                                   # 至少 1 个已发布真课时（占位不算）
+ech admin learn course unpublish <课程ID>                                 # 下线
+```
+
+- 草稿 / 未发布课程前台不可见；`publish` 只要求至少 1 个已发布真课时，图文、视频都可以，不强制配视频。
+
+**⑤ 放进系列 / 首页**
+
+```bash
+ech admin learn series courses <系列ID> --course-ids <ID,ID…>             # 整组替换，顺序即前台顺序（可先挂草稿课）
+ech admin learn series publish <系列ID>                                   # 至少 1 门已发布课程
+ech admin learn home set [--course-ids <ID,ID…>] [--series-ids <ID,ID…>]  # 精选课程 / 推荐系列各最多 3 个，留空自动补位
+```
+
+- 首页自动补位跳过带「制作中」的课程 / 系列；手动选中的照常显示并带制作中标记。保存后配置版本 +1，并立即失效首页服务端缓存（不用手动清）。
+
+### 3. 正文写作规则（写 Markdown 时遵守）
+
+- **小节标题只用 `## `**：学习站会把正文的 `##` 提取成侧栏小节目录并加锚点 `sec-N`（围栏代码块里的 `##` 不算），点击平滑滚动并高亮。
+- **不要手写小节编号**：渲染时自动给 `##` 加编号，与侧栏一致——单课时章：章 `1.` → 小节 `1.1`、`1.2`…；多课时章：章 `2.` → 课时 `2.1` / `2.2` → 小节 `2.1.1`、`2.1.2`…。正文里再写「1.1 …」「一、…」会变成双重编号。
+- **章标题不要带序号**（不要写「第 N 章」「一、二、三」），侧栏自动加 `1.`、`2.`；课时标题也不带 `1.1` 之类编号。
+- **单课时章 vs 多课时章**：一章下恰好 1 个已发布课时（非占位）时，侧栏折叠掉课时行——章标题行直接进课时并高亮，下面直接挂小节（章标题与课时标题不同时显示成「章标题：课时标题」，课时标题已包含在章标题里则不重复拼）；一章有多个课时时正常展开 `2.` → `2.1` / `2.2` → 小节。
+- 正文配图：`![说明](/files/…/xxx.png)`，写清说明文字；图片 ≤ 5 MiB。
+- 建议一节 3 分钟左右、`##` 小节 4–8 个，侧栏才好读。
+- **分享**：课程概览页与课时页自带「分享」（复制链接 / 推荐文案 / 1200×1600 海报 + 二维码），制作中课时不显示；不需要任何配置。分享统计未做。
+
+### 4. 上线后验收
+
+```bash
+ech admin learn course outline <课程ID>          # 看目录与占位标记（制作中）
+ech admin learn course open <slug>               # 系统浏览器打开课程页（--lesson <课时ID> 直达课时，--url-only 只打印地址）
+ech learn course <slug>                          # 学员视角：目录、课时数与自己进度
+ech learn lesson <slug> <课时ID>                 # 学员视角：正文 / 视频地址；占位课时会提示制作中
+```
+
+- 核对：课时数 = 已发布真课时数（占位不计）；带占位的课程 / 系列卡片有「制作中」；侧栏编号（`1.`、`1.1`）与正文小节编号一致；正文配图能显示；点侧栏小节能滚动到对应 `##` 并高亮。
 
 ## 分类
 

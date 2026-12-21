@@ -42,7 +42,7 @@ description: 「容易创造 · 容易学习」AI 课程培训站（ech learn CL
 - **登录边界**：`categories / home / series / courses / course / lesson / resume` 匿名可用（`resume` 未登录返回空）；`done` 必须登录。登录走客户凭据槽 `ech auth login`，不要用 `--admin`。
 - **错误含义**：401 / 「请先登录」→ 先登录（或这是登录可见课）；403 / 「没有权限学习这门课程」→ 当前账号不能学；404 → 课程/系列地址或课时 ID 不对，或课程/系列未发布；「这一节还在制作中」→ 占位课时不能记进度。
 - **推荐学习路线**：基于 `ech learn home`、`ech learn series`、`ech learn categories` 与 `ech learn courses` 的实时结果给建议，并说明依据（方向、系列编排顺序、课时数、是否公开）；不硬编码课程名。
-- **运营录入 / 改课 / 系列与首页配置**（分类、讲师、课程、系列编排、首页配置、目录、发布）不在本 skill：用 `ech admin learn …`（见 `ech-admin` skill）。
+- **运营录入 / 改课 / 系列与首页配置**（如何添加课程与录课规则、分类、讲师、课程、系列编排、首页配置、目录、发布）不在本 skill：用 `ech admin learn …`（见 `ech-admin` skill 的 `references/learn.md`）。
 
 ## 安装与升级
 
