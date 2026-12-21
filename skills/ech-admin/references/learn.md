@@ -1,6 +1,6 @@
 # 容易学习：如何添加课程，分类、讲师、课程、系列与首页配置
 
-后台「容易学习」页与 CLI 共用同一套接口。内容关系：**分类是课程标签（多选，学员端叫「方向」）**，**系列是课程包（按顺序编排多门课程）**，课程 → 目录（章 / 课时）。课时正文是 Markdown，可另挂一段讲解视频（MP4）；还没做完的章或课时标成「制作中」占位，前台不显示正文与视频、不计课时数。学习站是公开站点 `learn.davincat.com`，课程与系列发布后才会对外可见。
+后台「容易学习」页与 CLI 共用同一套接口。内容关系：**分类是课程标签（多选，学员端叫「方向」）**，**系列是课程包（按顺序编排多门课程）**，课程 → 目录（章 / 课时）。课时正文是 Markdown，可另挂一组讲解视频（MP4，最多 10 条，每条有标题和顺序，按顺序播放）；还没做完的章或课时标成「制作中」占位，前台不显示正文与视频、不计课时数。学习站是公开站点 `learn.davincat.com`，课程与系列发布后才会对外可见。
 
 > 学员侧（浏览方向 / 系列 / 课程、读课时、看进度、`ech learn done`）用 `ech learn …`，见 `skills/ech-learn/`；本手册只讲运营侧管理与录课。
 > **要新加一门课 / 加一节课，直接看下一节「如何添加课程（录课规则与步骤）」**；下面各节是命令参数参考。
@@ -11,7 +11,7 @@
 
 - **总体规划里的「章」= learn 上的一门课程；总体规划里的「节」= learn 上的一章；课时挂在章下面。** 不要把「节」直接建成课时（否则系统会自动套一个「第 1 章 课程内容」）。
 - 目录是树：章（`chapter`）只分组，课时（`lesson`）是叶子，课时下面不能再挂东西；最多 3 层。
-- 课时 = Markdown 正文 + 可选讲解视频，两者可同时有；`lessonType` 按有没有绑视频自动推导（有视频 `video`，否则 `markdown`），不再有「图文 / 视频」两种类型，也没有 `--type`。
+- 课时 = Markdown 正文 + 一组讲解视频（0–10 条，每条有标题、按顺序播放），两者可同时有；`lessonType` 按有没有绑视频自动推导（有视频 `video`，否则 `markdown`），不再有「图文 / 视频」两种类型，也没有 `--type`。
 - **「制作中」占位**：还没做完的章或课时标成 `placeholder`。占位按祖先继承——章标占位，整棵子树都算占位。前台显示「制作中」、不给正文与视频、不计课时数、不进上下节、不记最近学习、学员不能标记学完；带占位的课程/系列卡片与系列页带「制作中」标识，首页自动补位跳过它们（手动配置的照常显示）。
 
 ### 2. 录课五步
@@ -28,7 +28,7 @@ ech admin files upload <封面.png> --purpose case-cover                      # 
 - 平台文件（`ownerType: site`）用 `ech admin files upload`；`ech file upload` 是客户身份，传不了课程素材。
 - `lesson-image`：PNG / JPEG / WebP，≤ 5 MiB，公开可访问；命令会直接打印一行 `![说明](地址)`，贴进正文即可。正文写 `/files/…` 或完整地址都行，学习站会自动把 `/files/…` 补成 API 根地址。
 - 封面安全区：课程封面按 4:3 / 16:10、系列封面按 16:9 裁切，标题等关键内容放中心安全区（后台课程/系列编辑页有裁切指引）。
-- 讲解视频可选；有就传 `lesson-video`，没有就只写正文。
+- 讲解视频可选；有就传 `lesson-video`，可以传多条（上 / 中 / 下各一个 MP4，单个 ≤ 200 MiB，一个课时最多 10 条），每个文件记下返回的文件 ID；没有视频就只写正文。
 
 **② 建课程（草稿）**
 
@@ -44,15 +44,19 @@ ech admin learn course create --title <标题> --slug <地址> --category-id <�
 **③ 排目录（章 + 课时）**
 
 ```bash
-ech admin learn course outline <课程ID> --json                             # 看整棵树，取章 / 课时 ID
-ech admin learn course outline-set <课程ID> --file <tree.json>             # 整棵树一次保存（加章、调顺序用它）
-ech admin learn course lesson-add <课程ID> --title <标题> --parent <章ID> [--md-file <正文.md>] [--video-file-id <文件ID>] [--placeholder]
+ech admin learn course outline <课程ID> --json                             # 看整棵树，取章 / 课时 / 视频 ID
+ech admin learn course outline-set <课程ID> --file <tree.json>             # 整棵树一次保存（加章、调顺序、改视频列表用它）
+ech admin learn course lesson-add <课程ID> --title <标题> --parent <章ID> [--md-file <正文.md>] [--video-file-id <文件ID> [--video-title <标题>]] [--placeholder]
 ech admin learn course lesson-update <节点ID> [--title <标题>] [--md-file <正文.md>] [--status published|placeholder]
+ech admin learn course video-add <课时ID> --file-id <文件ID> [--title <标题>]   # 给已有课时追加一条视频（加在末尾；不给标题用文件名）
+ech admin learn course video-update <视频ID> [--title <标题>] [--up | --down]  # 改视频标题，或上移 / 下移一位
+ech admin learn course video-remove <视频ID>                                   # 删掉单条视频
 ech admin learn course lesson-remove <课程ID> <节点ID>                     # 删课时或章（连同学员进度）
 ```
 
-- **加章只能用 `outline-set`**（JSON 里加一个 `{"kind":"chapter","title":"…","children":[…]}`，或后台「容易学习」页目录编辑）；`lesson-add` 只加课时。
-- `outline-set` 的 JSON 是数组或 `{ "nodes": [...] }`：节点带 `id` 是改已有节点（没改的节点也要带上原 `id`，否则会被当成新增），不带 `id` 是新增；节点可带 `status: "published" | "placeholder"`（默认 `published`）。示例：
+- **加章只能用 `outline-set`**（JSON 里加一个 `{"kind":"chapter","title":"…","children":[…]}`，或后台「容易学习」页目录编辑）；`lesson-add` 只加课时，`--video-file-id` 给新课时挂第一条视频，再挂更多用 `video-add`。
+- 一个课时可以挂多条视频：每条有 `title`（如「上」「中」「下」）和顺序，学员在课时页图文上方看到播放器和视频列表，点哪条播哪条，播完一条自动接上一条；最后一条播完自动标记完成（仅登录用户）。侧栏与「下一节」不受影响。
+- `outline-set` 的 JSON 是数组或 `{ "nodes": [...] }`：节点带 `id` 是改已有节点（没改的节点也要带上原 `id`，否则会被当成新增），不带 `id` 是新增；节点可带 `status: "published" | "placeholder"`（默认 `published`）。课时用 `videos: [{ "fileId": "…", "title": "上" }, …]` 给出完整有序视频列表（带 `id` 是改已有那条，不带是新增；不写 `videos` 视为清空）。旧写法 `"videoFileId": "<文件ID>"` 仍兼容，等同只有一条视频。示例：
 
 ```json
 {
@@ -66,6 +70,7 @@ ech admin learn course lesson-remove <课程ID> <节点ID>                     #
           "lessonType": "markdown",
           "title": "从聊天 AI 到干活 AI",
           "contentMd": "## 先想一件你自己的活\n\n…",
+          "videos": [{ "fileId": "<视频文件ID>", "title": "上" }],
           "status": "published"
         }
       ]
@@ -82,7 +87,8 @@ ech admin learn course lesson-remove <课程ID> <节点ID>                     #
 }
 ```
 
-- **整树保存会重排节点，课时 ID 可能变**：改完用 `outline` 或 `ech learn course <slug>` 现查，不要抄旧 ID。
+- **整树保存会重排节点，课时 ID 可能变**：改完用 `outline` 或 `ech learn course <slug>` 现查，不要抄旧 ID。`outline` 里每条视频带自己的 `id`（`video-update` / `video-remove` 用它）。
+- 后台「容易学习」页课时编辑区同样支持多条视频：上传、改标题、上移 / 下移、删单条，改完点「保存目录」生效。
 - 占位章下面留一个同名占位课时当「以后要写的那一节」的坑位即可。启用某章时，把章和它下面要发布的课时都改回 `published`：`lesson-update <章ID> --status published` + `lesson-update <课时ID> --status published --md-file <正文.md>`（章还是占位时，课时改成 `published` 前台也仍按占位处理）。
 - 课时正文单独存：改字用 `lesson-update <课时ID> --md-file <正文.md>`，不用重传整棵树。
 
@@ -121,10 +127,10 @@ ech admin learn home set [--course-ids <ID,ID…>] [--series-ids <ID,ID…>]  # 
 ech admin learn course outline <课程ID>          # 看目录与占位标记（制作中）
 ech admin learn course open <slug>               # 系统浏览器打开课程页（--lesson <课时ID> 直达课时，--url-only 只打印地址）
 ech learn course <slug>                          # 学员视角：目录、课时数与自己进度
-ech learn lesson <slug> <课时ID>                 # 学员视角：正文 / 视频地址；占位课时会提示制作中
+ech learn lesson <slug> <课时ID>                 # 学员视角：正文 / 全部视频地址（视频 1「上」：…）；占位课时会提示制作中
 ```
 
-- 核对：课时数 = 已发布真课时数（占位不计）；带占位的课程 / 系列卡片有「制作中」；侧栏编号（`1.`、`1.1`）与正文小节编号一致；正文配图能显示；点侧栏小节能滚动到对应 `##` 并高亮。
+- 核对：课时数 = 已发布真课时数（占位不计）；带占位的课程 / 系列卡片有「制作中」；侧栏编号（`1.`、`1.1`）与正文小节编号一致；正文配图能显示；点侧栏小节能滚动到对应 `##` 并高亮；多条视频时课时页播放器下方列出全部视频、能切换，单视频课时照常播放。
 
 ## 分类
 
@@ -198,17 +204,20 @@ ech admin learn home set [--course-ids <ID[,ID…]>] [--series-ids <ID[,ID…]>]
 ## 目录与课时
 
 ```
-ech admin learn course outline <课程ID> [--json]                     # 看整棵树（--json 输出含 id / status / 正文 / 视频字段的 JSON）
+ech admin learn course outline <课程ID> [--json]                     # 看整棵树（--json 输出含 id / status / 正文 / videos 的 JSON）
 ech admin learn course outline-set <课程ID> --file <tree.json>       # 整棵树一次保存
-ech admin learn course lesson-add <课程ID> --title <标题> [--parent <章ID>] [--md-file <正文.md>] [--video-file-id <文件ID>] [--placeholder]
+ech admin learn course lesson-add <课程ID> --title <标题> [--parent <章ID>] [--md-file <正文.md>] [--video-file-id <文件ID>] [--video-title <标题>] [--placeholder]
 ech admin learn course lesson-remove <课程ID> <节点ID>
 ech admin learn course lesson-update <节点ID> [--title <标题>] [--md-file <正文.md>] [--status published|placeholder]
+ech admin learn course video-add <课时ID> --file-id <文件ID> [--title <标题>]
+ech admin learn course video-update <视频ID> [--title <标题>] [--up | --down]
+ech admin learn course video-remove <视频ID>
 ```
 
 - 目录是树：章（chapter）只分组，课时（lesson）是叶子，课时下面不能再挂东西；最多 3 层。
-- `outline` 加 `--json` 输出完整目录树（节点含 `id`、`kind`、`lessonType`、`status`、`title`、`contentMd`、`videoFileId`、`children` 等），方便脚本读章与课时的 UUID 和状态。
-- `outline-set` 的 JSON 是数组或 `{ "nodes": [...] }`；节点带 `id` 是改已有节点，不带 `id` 是新增；每个节点可带 `status: "published" | "placeholder"`（默认 `published`）。
-- 课时不再分「图文 / 视频」两种类型：`lessonType` 按有没有绑视频自动推导（有视频为 `video`，否则 `markdown`）。一节可以同时有正文和视频，前台两个都显示。视频用 `ech admin files upload <文件> --purpose lesson-video` 传（MP4，≤ 200 MiB），再用 `--video-file-id` 绑定。
+- `outline` 加 `--json` 输出完整目录树（节点含 `id`、`kind`、`lessonType`、`status`、`title`、`contentMd`、`videos`、`children` 等），方便脚本读章、课时与视频的 UUID 和状态；`videos` 每项是 `{ id, title, fileId, url, name, size }`，按播放顺序排列。
+- `outline-set` 的 JSON 是数组或 `{ "nodes": [...] }`；节点带 `id` 是改已有节点，不带 `id` 是新增；每个节点可带 `status: "published" | "placeholder"`（默认 `published`）；课时用 `videos: [{ fileId, title }]` 给出完整有序视频列表（带 `id` 改已有那条，不带 `id` 新增；不写 `videos` 视为清空；旧字段 `videoFileId` 仍兼容）。
+- 课时不再分「图文 / 视频」两种类型：`lessonType` 按有没有绑视频自动推导（有视频为 `video`，否则 `markdown`）。一节可以同时有正文和一组视频，前台两个都显示。视频用 `ech admin files upload <文件> --purpose lesson-video` 传（MP4，≤ 200 MiB，单个课时最多 10 条），再用 `--video-file-id` / `video-add` 绑定；`video-update` 改标题或上移 / 下移，`video-remove` 删单条。
 - **「制作中」占位**：课时或章标成 `placeholder` 后，自己及整棵子树都按占位处理——前台显示「制作中」提示、不显示正文与视频、不计入课时数、不进上下节、不记最近学习，学员也不能标记学完。后台和 CLI 的树里会标「（制作中）」。课程或系列下有占位内容时，前台卡片与系列页带「制作中」标识；课程 `lessonCount` 只算已发布课时，`placeholderCount` 另计。
 - **正文配图**：用 `ech admin files upload <图片> --purpose lesson-image` 上传（PNG/JPEG/WebP，≤ 5 MiB，公开可访问），返回的地址直接写进正文 Markdown（`![说明](地址)`）；学习站会自动把 `/files/…` 补成 API 绝对地址。后台编辑器里有「插入配图」按钮。
 - 删掉课时或整门课时，学员的学习进度会一起清掉。

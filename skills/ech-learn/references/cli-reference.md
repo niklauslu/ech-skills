@@ -102,9 +102,9 @@ ech learn courses --page 2 --page-size 9 --json
 | `<lessonId>` | 课时 ID（UUID，在目录每节后面的括号里） |
 | `--json` | 输出 `LearnLessonPayload` |
 
-`LearnLessonPayload`：`{ lessonId, courseId, courseTitle, courseSlug, title, lessonType, placeholder, contentMd, videoUrl }`。
-- 正文是 Markdown（`contentMd`），有视频时 `videoUrl` 为视频地址；图文和视频可以同时有。
-- `placeholder` 为 `true` 表示这一节还在制作中：`contentMd` 为空、`videoUrl` 为 `null`，不能标记完成（CLI 会直接提示「制作中」）。
+`LearnLessonPayload`：`{ lessonId, courseId, courseTitle, courseSlug, title, lessonType, placeholder, contentMd, videoUrl, videos }`。
+- 正文是 Markdown（`contentMd`）；一个课时可挂多条讲解视频，`videos` 是按播放顺序排列的 `{ id, title, url }[]`，`videoUrl` 是第一条的地址（兼容字段，没有视频为 `null`）；图文和视频可以同时有。
+- `placeholder` 为 `true` 表示这一节还在制作中：`contentMd` 为空、`videoUrl` 为 `null`、`videos` 为空数组，不能标记完成（CLI 会直接提示「制作中」）。
 - 权限：`login` 课未登录报「请先登录」；登录了但不可学报 403。
 
 ### `ech learn resume`

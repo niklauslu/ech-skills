@@ -5,7 +5,7 @@ description: 「容易创造 · 容易学习」AI 课程培训站（ech learn CL
 
 # 容易学习 · AI 课程培训站（`ech learn`）
 
-通过 `ech learn` 读取「容易学习」学习站：平台做 AI 相关课程体系培训（不是平台帮助文档）。课程既按「课程方向（分类标签）」筛选，也可以按「系列（课程包）」成组学习；内容结构为课程 → 章 → 课时，课时正文是 Markdown，可另配讲解视频，两者可同时存在；还在做的章或课时会标「制作中」。课程、系列与目录以接口实时返回为准，不背课程名。
+通过 `ech learn` 读取「容易学习」学习站：平台做 AI 相关课程体系培训（不是平台帮助文档）。课程既按「课程方向（分类标签）」筛选，也可以按「系列（课程包）」成组学习；内容结构为课程 → 章 → 课时，课时正文是 Markdown，可另配一组讲解视频（按顺序播放），两者可同时存在；还在做的章或课时会标「制作中」。课程、系列与目录以接口实时返回为准，不背课程名。
 
 ## 按需读取参考手册
 
@@ -27,7 +27,7 @@ description: 「容易创造 · 容易学习」AI 课程培训站（ech learn CL
    - 已知课程地址：`ech learn course <slug>`（输出多方向标签与所属系列）
 3. **看目录**：`ech learn course <slug>` 输出课程信息、自己的进度与带课时 ID 的目录（已完成标 `✓`）。`login`（登录可见）课未登录时 `accessible=false`：先 `ech auth login`，不要把「请先登录」误报成课程不存在。
 4. **学课时**：
-   - 正文：`ech learn lesson <slug> <lessonId>` 输出 Markdown 正文（`contentMd`）；有视频时同一命令还给出视频地址（`videoUrl`），想下载/播放由用户决定。
+   - 正文：`ech learn lesson <slug> <lessonId>` 输出 Markdown 正文（`contentMd`）；有视频时同一命令按顺序列出全部视频标题与地址（`videos`，`videoUrl` 为第一条），想下载/播放由用户决定。
    - 「制作中」占位课时（`placeholder: true`）：没有正文和视频，不能标记完成，直接告诉用户这一节还在制作中。
    - 让用户在网页上看：`ech learn open <slug> [--lesson <lessonId>]`（默认打开浏览器，只取链接加 `--url-only`）；系列页用 `ech learn open <系列地址> --series`。
 5. **记进度**（需登录，记在当前账号）：
@@ -54,4 +54,4 @@ npx @niklauslu/ech-cli skill install --learn   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.11.4 -->
+<!-- skill-version: 0.11.5 -->
