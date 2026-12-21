@@ -47,9 +47,10 @@ ech learn categories
 | `[slug]` | 可选，系列地址（小写字母、数字、中划线） |
 | `--json` | 列表为 `LearnSeriesCard[]`；详情为 `LearnSeriesDetail` |
 
-`LearnSeriesCard`：`{ id, title, slug, tagline, coverUrl, courseCount, lessonCount, courses, progress }`
+`LearnSeriesCard`：`{ id, title, slug, tagline, coverUrl, courseCount, lessonCount, courses, progress, inProgress }`
 - `courses`：按系列编排顺序的已发布课程 `LearnCourseCard[]`（草稿课程不出现）。
 - `progress`：登录用户在整个系列上的聚合进度 `{ completed, total }`，匿名或未登录为 `null`。
+- `inProgress`：系列下还有「制作中」的课程或课时时为 `true`，前台会带「制作中」标识。
 
 `LearnSeriesDetail` 在卡片基础上多 `{ description, resume }`：
 - `description`：系列介绍（Markdown 文本）；`resume` 为 `null` 或 `{ courseSlug, courseTitle, lessonId, lessonTitle }`（第一门未学完课程的下一节）。
@@ -65,10 +66,11 @@ ech learn categories
 | `--page-size <n>` | 每页条数，默认 9，上限 24 |
 | `--json` | 输出 `{ items, total, page, pageSize, totalPages }` |
 
-`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, progress }`。
+`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, progress, inProgress }`。
 - `categories`：多分类标签 `{ id, name, slug }[]`（至少一个；学员端叫「方向」）。
 - `accessType`：`public`（公开）或 `login`（登录可见）；`paid` 未开放。
 - `progress`：未登录或无记录为 `null`，否则 `{ completed, total }`。
+- `inProgress`：课程下还有「制作中」的章或课时时为 `true`；`lessonCount` 只算已发布课时。
 
 ```bash
 ech learn courses --category ai-creation
@@ -84,10 +86,10 @@ ech learn courses --page 2 --page-size 9 --json
 | `<slug>` | 课程地址（小写字母、数字、中划线） |
 | `--json` | 输出 `LearnCourseDetail` |
 
-`LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categories, series, instructor, lessonCount, accessible, outline, progress }`
+`LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categories, series, instructor, lessonCount, inProgress, accessible, outline, progress }`
 - `categories`：多方向标签；`series`：所属已发布系列 `{ id, title, slug }[]`。
 - `accessible`：当前访客能不能学；`login` 课未登录为 `false`。
-- `outline`：目录树（章 `kind=chapter` / 课时 `kind=lesson`），节点 `{ id, kind, lessonType, title, children }`；`lessonType` 为 `markdown` / `video`（章为 `null`）。
+- `outline`：目录树（章 `kind=chapter` / 课时 `kind=lesson`），节点 `{ id, kind, lessonType, title, status, children }`；`status` 为 `published` 或 `placeholder`（制作中，章占位时整棵子树都算占位）；`lessonType` 由有无视频推导，有视频为 `video`，否则 `markdown`（章为 `null`）。
 - `progress`：匿名或没学过为 `null`；否则 `{ completedLessonIds, lastLessonId, completed, total }`。
 
 ### `ech learn lesson <slug> <lessonId>`
@@ -100,9 +102,9 @@ ech learn courses --page 2 --page-size 9 --json
 | `<lessonId>` | 课时 ID（UUID，在目录每节后面的括号里） |
 | `--json` | 输出 `LearnLessonPayload` |
 
-`LearnLessonPayload`：`{ lessonId, courseId, courseTitle, courseSlug, title, lessonType, contentMd, videoUrl }`。
-- 图文课时：`contentMd` 是 Markdown 正文。
-- 视频课时：`videoUrl` 是视频地址（没绑视频为 `null`）；`contentMd` 可能为空。
+`LearnLessonPayload`：`{ lessonId, courseId, courseTitle, courseSlug, title, lessonType, placeholder, contentMd, videoUrl }`。
+- 正文是 Markdown（`contentMd`），有视频时 `videoUrl` 为视频地址；图文和视频可以同时有。
+- `placeholder` 为 `true` 表示这一节还在制作中：`contentMd` 为空、`videoUrl` 为 `null`，不能标记完成（CLI 会直接提示「制作中」）。
 - 权限：`login` 课未登录报「请先登录」；登录了但不可学报 403。
 
 ### `ech learn resume`

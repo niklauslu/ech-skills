@@ -35,9 +35,12 @@ ech admin content add / update / remove / order
 
 ```
 ech admin log list [--action <动作>] [--actor <ID>]     # 审计日志，只读
-ech file upload <路径>                                  # 三步直传，输出文件 ID
+ech file upload <路径>                                  # 三步直传（客户身份），输出文件 ID
+ech admin files upload <路径> --purpose <用途>          # 管理员上传平台文件：site-logo | case-cover | team-photo | share-image | lesson-video | lesson-image
 ech admin files cleanup                                 # 手动触发清理（平时定时任务每天跑）
 ```
+
+- `ech admin files upload` 走管理凭据槽，文件归属平台站点；课程封面用 `case-cover`，课时讲解视频用 `lesson-video`（MP4，≤ 200 MiB），课时正文配图用 `lesson-image`（PNG/JPEG/WebP，≤ 5 MiB，输出可直接写进 Markdown 的地址）。
 
 审计动作覆盖后台每个写操作（`user.create`、`oauth_client.update`、`ai_provider.update`、`studio_task.create`、`prospect.prompt.update`、`prospect.price.update` …），排查「谁改了什么」先查这里。
 
