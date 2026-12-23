@@ -89,7 +89,7 @@ ech learn courses --page 2 --page-size 9 --json
 `LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categories, series, instructor, lessonCount, inProgress, accessible, outline, progress }`
 - `categories`：多方向标签；`series`：所属已发布系列 `{ id, title, slug }[]`。
 - `accessible`：当前访客能不能学；`login` 课未登录为 `false`。
-- `outline`：目录树（章 `kind=chapter` / 课时 `kind=lesson`），节点 `{ id, kind, lessonType, title, status, children }`；`status` 为 `published` 或 `placeholder`（制作中，章占位时整棵子树都算占位）；`lessonType` 由有无视频推导，有视频为 `video`，否则 `markdown`（章为 `null`）。
+- `outline`：目录树（章 `kind=chapter` / 课时 `kind=lesson`），节点 `{ id, kind, lessonType, title, status, sections, children }`；`status` 为 `published` 或 `placeholder`（制作中，章占位时整棵子树都算占位）；`lessonType` 由有无视频推导，有视频为 `video`，否则 `markdown`（章为 `null`）；`sections` 是课时正文里 `##` 小节的标题 `{ id, text }[]`（没有小节、制作中、登录课未登录时为空数组）。
 - `progress`：匿名或没学过为 `null`；否则 `{ completedLessonIds, lastLessonId, completed, total }`。
 
 ### `ech learn lesson <slug> <lessonId>`

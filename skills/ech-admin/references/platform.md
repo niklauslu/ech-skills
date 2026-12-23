@@ -37,10 +37,14 @@ ech admin content add / update / remove / order
 ech admin log list [--action <动作>] [--actor <ID>]     # 审计日志，只读
 ech file upload <路径>                                  # 三步直传（客户身份），输出文件 ID
 ech admin files upload <路径> --purpose <用途>          # 管理员上传平台文件：site-logo | case-cover | team-photo | share-image | lesson-video | lesson-image
+ech admin files list [--purpose <用途>] [--status <状态>] [--owner <类型:ID>] [--q <关键词>]   # 全库文件列表（后台「文件」页同款），含归属与上传人
+ech admin files restore <文件ID>                        # 恢复回收站里的文件
 ech admin files cleanup                                 # 手动触发清理（平时定时任务每天跑）
 ```
 
 - `ech admin files upload` 走管理凭据槽，文件归属平台站点；课程封面用 `case-cover`，课时讲解视频用 `lesson-video`（MP4，≤ 200 MiB），课时正文配图用 `lesson-image`（PNG/JPEG/WebP，≤ 5 MiB，输出可直接写进 Markdown 的地址）。
+- `ech admin files list` 管全部文件（含客户上传的）：`--status deleted` 看回收站，`--sort sizeBytes` 找大文件，`--owner site` 只看平台自有；`--json` 拿完整元数据。
+- 删除是软删：先移进回收站，30 天后随清理任务物理删除，期间 `ech admin files restore` 可恢复；恢复后公开地址的版本号会变。
 
 审计动作覆盖后台每个写操作（`user.create`、`oauth_client.update`、`ai_provider.update`、`studio_task.create`、`prospect.prompt.update`、`prospect.price.update` …），排查「谁改了什么」先查这里。
 
