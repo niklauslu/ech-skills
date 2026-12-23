@@ -188,7 +188,7 @@ ech admin learn series delete <系列ID>          # 编排关系清掉，课程�
 - 系列是课程包（如「WorkBuddy 从入门到实战」）；`--course-ids` 顺序就是前台展示顺序。
 - 编排里可以先挂草稿课程，前台只展示已发布课程；发布前至少要有一门已发布课程。
 - 一门课可以同时出现在多个系列里。`--slug` 全局唯一。
-- 后台页签：课程 / 系列 / 分类 / 讲师 / 首页配置。
+- 后台页签：课程 / 系列 / 分类 / 讲师 / 学习进度 / 首页配置。
 
 ## 首页配置
 
@@ -225,4 +225,9 @@ ech admin learn course video-remove <视频ID>
 
 ## 学员的学习进度
 
-进度是客户侧的事：客户在 `learn.davincat.com` 登录后学时自动记录，后台与 CLI 都**不能**读写别人的进度。
+进度记在学员账号里：学员在 `learn.davincat.com` 学时自动记录（匿名先记在本机浏览器，登录后自动并进账号）。后台与 CLI **只读**（看谁学到哪了），不能替学员改进度：
+
+```bash
+ech admin learn progress list [--q <姓名或账号>] [--page <n>] [--page-size <n>]
+ech admin learn progress detail <用户ID>   # 他在各课程的进度明细（list 里能看到用户 ID）
+```

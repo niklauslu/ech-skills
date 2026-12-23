@@ -119,4 +119,4 @@ npx @niklauslu/ech-cli skill install
 
 装完重启会话加载新版；`ech --version` 应等于最新版本。不要凭旧记忆行事——升级后重读本文件。
 
-<!-- skill-version: 0.11.6 -->
+<!-- skill-version: 0.11.7 -->
