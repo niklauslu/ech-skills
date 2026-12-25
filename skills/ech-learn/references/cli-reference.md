@@ -6,7 +6,7 @@
 
 - `ech env use prod` 切线上（默认 `local`）；`ech auth whoami` 看是否已登录；`ech auth login` 登录客户账号。
 - 学习站地址按环境推断：`local` → `http://localhost:27806`，`prod` → `https://learn.davincat.com`；其他环境用 `--site <地址>` 指定。
-- 网页版路由：首页 `/`，课程概览 `/courses/<slug>`，课时 `/courses/<slug>/lessons/<lessonId>`，系列列表 `/series`，系列详情 `/series/<slug>`。
+- 网页版路由：首页 `/`，课程概览 `/courses/<slug>`，课时 `/courses/<slug>/lessons/<lessonId>`，系列列表 `/series`，系列详情 `/series/<slug>`，我的课程 `/my`（`?tab=granted` 已开通、`?tab=favorites` 收藏）。
 
 ## 子命令
 
@@ -66,11 +66,12 @@ ech learn categories
 | `--page-size <n>` | 每页条数，默认 9，上限 24 |
 | `--json` | 输出 `{ items, total, page, pageSize, totalPages }` |
 
-`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, entitled, progress, inProgress }`。
+`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, entitled, favorited, progress, inProgress }`。
 - `categories`：多分类标签 `{ id, name, slug }[]`（至少一个；学员端叫「方向」）。
-- `accessType`：三档——`public`（公开，游客可看）、`login`（登录可见）、`paid`（付费：要登录且由管理员开通，暂不接支付）。
+- `accessType`：三档——`public`（公开，游客可看）、`login`（登录可见）、`paid`（付费：要登录且开通后才能学；学员申请、管理员审核，暂不接支付）。
 - `entitled`：付费课且当前账号已开通为 `true`，其余都是 `false`。卡片要不要挂「付费」锁看它：`paid && !entitled`。
-- `progress`：未登录或无记录为 `null`，否则 `{ completed, total }`。
+- `favorited`：当前账号收藏了这门课为 `true`；未登录永远是 `false`。
+- `progress`：未登录或无记录为 `null`，否则 `{ completed, total, lastLessonNo }`（`lastLessonNo` 是上次学到的是第几课时，没有记录为 `null`）。
 - `inProgress`：课程下还有「制作中」的章或课时时为 `true`；`lessonCount` 只算已发布课时。
 
 ```bash
@@ -87,11 +88,12 @@ ech learn courses --page 2 --page-size 9 --json
 | `<slug>` | 课程地址（小写字母、数字、中划线） |
 | `--json` | 输出 `LearnCourseDetail` |
 
-`LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categories, series, instructor, lessonCount, inProgress, accessible, outline, progress }`
+`LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categories, series, instructor, lessonCount, inProgress, accessible, favorited, accessRequest, outline, progress }`
 - `categories`：多方向标签；`series`：所属已发布系列 `{ id, title, slug }[]`。
 - `accessible`：当前访客能不能学；`login` 课未登录、`paid` 课未登录或没开通时为 `false`。
+- `favorited`：当前账号是否收藏；`accessRequest`：付费课的申请状态 `null` 或 `{ status, requestedAt, reviewNote }`——`pending` 审核中、`declined` 未通过（`reviewNote` 是管理员给的理由，没填为 `null`）；已开通、没申请过、被撤销后都是 `null`。
 - `outline`：目录树（章 `kind=chapter` / 课时 `kind=lesson`），节点 `{ id, kind, lessonType, title, status, sections, children }`；`status` 为 `published` 或 `placeholder`（制作中，章占位时整棵子树都算占位）；`lessonType` 由有无视频推导，有视频为 `video`，否则 `markdown`（章为 `null`）；`sections` 是课时正文里 `##` 小节的标题 `{ id, text }[]`（没有小节、制作中、登录课未登录时为空数组）。
-- `progress`：匿名或没学过为 `null`；否则 `{ completedLessonIds, lastLessonId, completed, total }`。
+- `progress`：匿名或没学过为 `null`；否则 `{ completedLessonIds, lastLessonId, completed, total, positions, lastLessonNo }`（`lastLessonNo` 是上次学到的是第几课时；`positions` 是各课时的视频播放位置，秒）。
 
 ### `ech learn lesson <slug> <lessonId>`
 
@@ -106,7 +108,7 @@ ech learn courses --page 2 --page-size 9 --json
 `LearnLessonPayload`：`{ lessonId, courseId, courseTitle, courseSlug, title, lessonType, placeholder, contentMd, videoUrl, videos }`。
 - 正文是 Markdown（`contentMd`）；一个课时可挂多条讲解视频，`videos` 是按播放顺序排列的 `{ id, title, url }[]`，`videoUrl` 是第一条的地址（兼容字段，没有视频为 `null`）；图文和视频可以同时有。
 - `placeholder` 为 `true` 表示这一节还在制作中：`contentMd` 为空、`videoUrl` 为 `null`、`videos` 为空数组，不能标记完成（CLI 会直接提示「制作中」）。
-- 权限：`login` 课、`paid` 课未登录报 401「请先登录」；`paid` 课登录了但没开通报 403「这是付费课程，开通后才能学习」。
+- 权限：`login` 课、`paid` 课未登录报 401「请先登录」；`paid` 课登录了但没开通报 403「这是付费课程，开通后才能学习」（先看 `ech learn course <slug>` 里的 `accessRequest`，没申请过就 `ech learn apply <slug>`）。
 
 ### `ech learn resume`
 
@@ -119,7 +121,7 @@ ech learn courses --page 2 --page-size 9 --json
 返回 `{ item: null }` 或 `{ item: { course, lesson, progress } }`：
 - `course`：`LearnCourseCard`
 - `lesson`：`{ id, title, chapterTitle }`（课时直接挂在课程根下时 `chapterTitle` 为 `null`）
-- `progress`：`{ completedLessonIds, lastLessonId, completed, total }`
+- `progress`：`{ completedLessonIds, lastLessonId, completed, total, positions, lastLessonNo }`
 
 未登录、没学习记录、或课程下架时 `item` 为 `null`。
 
@@ -131,9 +133,46 @@ ech learn courses --page 2 --page-size 9 --json
 |---|---|
 | `<lessonId>` | 课时 ID（UUID） |
 | `--undo` | 取消已完成 |
-| `--json` | 输出进度 `{ completedLessonIds, lastLessonId, completed, total }` |
+| `--json` | 输出进度 `{ completedLessonIds, lastLessonId, completed, total, positions, lastLessonNo }` |
 
 状态变化会同步反映到 `resume`、`course`、`courses` 的进度。
+
+### `ech learn favorite <slug> [--undo]`
+
+收藏 / 取消收藏一门课（需要登录，记在当前客户账号；重复提交是幂等的）。没开通的付费课也可以先收藏。
+
+| 参数 | 说明 |
+|---|---|
+| `<slug>` | 课程地址 |
+| `--undo` | 取消收藏 |
+| `--json` | 输出 `{ courseId, favorited }` |
+
+输出「已收藏：《课程名》（slug）」；收藏列表在 `ech learn my-courses` 的「收藏」一组里。
+
+### `ech learn apply <slug> [--note <说明>]`
+
+对付费课申请开通（需要登录）。管理员审核通过后才能学；说明选填、最多 200 字，已经付了款的可以写付款信息方便管理员核对。
+
+| 参数 | 说明 |
+|---|---|
+| `<slug>` | 课程地址；只有访问权限是「付费」的课能申请 |
+| `--note <说明>` | 补充说明（选填，最多 200 字） |
+| `--json` | 输出 `{ status, requestedAt, reviewNote }` |
+
+- 已在审核中再执行：不会重复提交，也不覆盖上次的说明，只提示「已经在审核中」。
+- 上次被拒（或被撤销）后再申请：回到审核中，说明换成这次的。
+- 不是付费课报 400「这门课不是付费课程，不需要开通」；已开通报 400「这门课你已经开通了」。
+- 审核结果看 `ech learn my-courses`：已开通、审核中、未通过（带管理员给的理由）。
+
+### `ech learn my-courses`
+
+我的课程，三组分开显示（对应学习站「我的课程」的三个页签）；`--json` 输出 `LearnMyCoursesPayload`。未登录时三组都是空数组。
+
+`LearnMyCoursesPayload`：`{ items, access, favorites }`
+- `items`（学习记录）：`{ course, progress, lastViewedAt, lastLessonTitle }[]`，学过的课按最近学习倒序。被撤销开通的付费课也留在里面（进度没丢）：输出标「付费课，现在没有开通」，不给「接着学」，改提示 `ech learn apply`。
+- `access`（已开通的付费课）：`{ course, progress, status, grantedAt, requestedAt, reviewNote }[]`——`status` 为 `granted`（已开通）、`pending`（审核中）、`declined`（未通过，`reviewNote` 是管理员给的理由；其余状态都是 `null`——手动开通时管理员填的说明是内部备注，不给学员）；已开通的排最前，然后是审核中、未通过。只列现在仍是付费档的已发布课程。
+- `favorites`（收藏）：`{ course, progress, favoritedAt }[]`，按收藏时间倒序；不按权限过滤，没开通的付费课收藏了也在。
+- `course` 都是 `LearnCourseCard`，`progress` 是 `LearnProgressState`（没学过为 `null`）。
 
 ### `ech learn open <slug> [--lesson <lessonId>] [--series] [--site <地址>] [--url-only]`
 
@@ -147,12 +186,14 @@ ech learn courses --page 2 --page-size 9 --json
 | 现象 | 原因与处理 |
 |---|---|
 | 401 / 「请先登录」 | `login` 课读课时需要登录；`ech auth login` 后再试 |
-| 403 / 「这是付费课程，开通后才能学习」 | 付费课还没给这个账号开通：让用户找管理员开通（运营侧 `ech admin learn access grant <用户ID> <课程ID>`），不要反复重试 |
+| 403 / 「这是付费课程，开通后才能学习」 | 付费课还没开通：`ech learn course <slug>` 看 `accessRequest`——没申请过就 `ech learn apply <slug>`，`pending` 等审核，`declined` 把 `reviewNote` 告诉用户、可以重新申请；不要反复重试 |
+| 400 / 「这门课不是付费课程，不需要开通」 | 对非付费课执行了 `apply`，不需要开通，直接学 |
+| 400 / 「这门课你已经开通了」 | `apply` 时已经开通，直接学 |
 | 403 / 「没有权限学习这门课程」 | 当前账号不能学这门课 |
 | 404 / 「这门课程不存在」 | slug 不对，或课程未发布 |
 | 404 / 「这个系列不存在」 | 系列 slug 不对，或系列未发布 |
 | 「这个课时不存在」 | lessonId 不对，或课时不属于这门课 |
-| 「还没登录，先运行 ech auth login」 | `done` 需要登录 |
+| 「还没登录，先运行 ech auth login」 | `done`、`favorite`、`apply` 需要登录 |
 | `--page` 越界 | 服务端回落到最后一页，返回的 `page` 是实际页 |
 
 ## 直接调接口（写程序时参考）
@@ -167,6 +208,10 @@ ech learn courses --page 2 --page-size 9 --json
 - `GET /api/learn/courses/:slug`
 - `GET /api/learn/courses/:slug/lessons/:lessonId`
 - `GET /api/learn/resume`
+- `GET /api/learn/my-courses`（未登录三组为空）
 - `PUT /api/learn/lessons/:lessonId/progress`，JSON `{ "completed": true | false }`（需登录，带 Bearer token）
+- `POST /api/learn/progress/merge`（需登录；学习站把本机的匿名进度并进账号，命令行没有对应子命令）
+- `PUT /api/learn/courses/:slug/favorite`，JSON `{ "favorited": true | false }`（需登录；幂等）
+- `POST /api/learn/courses/:slug/access-request`，JSON `{ "note": "选填" }`（需登录；对付费课申请开通）
 
 返回统一信封 `{ ok: true, data }` 或 `{ ok: false, code, message }`。
