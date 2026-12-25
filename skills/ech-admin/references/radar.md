@@ -1,0 +1,116 @@
+# 容易雷达（`ech admin radar …`）
+
+与后台「容易雷达」页共用同一套接口，要管理员身份（`ech auth login --admin`）；写操作要写权限（只读角色只能看），并且都写审计。
+
+## 它怎么运转
+
+- **管道**：采集 → 去重（按链接算指纹）→ 按行业关键词归档 → 模型打分（顺带抽地点）→ 入库。
+- **谁在跑**：单独一个后台服务（`apps/radar-worker`，Cloudflare Worker 的定时任务，每 5 分钟被叫一次）。到没到扫描频率由运行设置里的 `frequencyMinutes` 决定，总开关关着就不动。接口服务（`ech-api`）只管配置与查询。
+- **条目保留 30 天**；模型只评最近 7 天出现、还没评分的条目，每轮最多 200 条，同一条连续失败 3 次后不再评。
+- 全平台一套配置、一份条目，不分组织。
+
+## 标准工作流：新来源从加到用
+
+```bash
+ech admin radar industry list                          # 拿行业 ID（预置「AI 业界」slug=ai）
+ech admin radar source add --name "名字" --type rss --url <订阅地址> --industry <行业ID>
+ech admin radar source test <来源ID>                   # 试抓取：抓一次看解析出几条，记一笔
+ech admin radar source update <来源ID> --enabled       # 试通了再启用（默认就是启用，加 --disabled 才停用）
+ech admin radar run                                    # 立即扫一轮，等它跑完
+ech admin radar runs                                   # 看每轮抓了多少、失败来源是谁
+```
+
+预置了 31 个默认来源，全部**停用**。上线后逐个 `source test`，通的再 `--enabled`。
+
+## 行业（`industry`）
+
+行业是「AI 业界 / 餐饮」这一层；关键词决定一条稿子算不算这个行业的热点。
+
+- `industry list`
+- `industry add --slug ai --name "AI 业界" --keywords "AI,大模型,OpenAI,智能体" [--disabled]`：关键词逗号分开。**只含英文数字的关键词按整词、不分大小写匹配**（`AI` 不会命中 said），带中文等的按包含。
+- `industry update <id> [--slug] [--name] [--keywords] [--enabled|--disabled]`
+- `industry remove <id>`：还有来源关联着时拒删，先改来源。
+
+## 来源（`source`）
+
+两种类型：`rss`（RSS 2.0 与 Atom 订阅，不用配映射）、`json`（通用接口，必须配字段映射 `--mapping`）。
+
+- `source list`：名称、类型、启停、健康状态（连续失败几次 + 最后一次的错误）、上次抓取时间、最近一次试抓取。
+- `source add --name <名称> --type rss|json --url <地址> --industry <行业ID,行业ID> [--mapping '<json>'] [--disabled]`
+  - 地址里可以用 `{date-N}` 表示 N 天前（`YYYY-MM-DD`），如 GitHub 搜索的 `created:>{date-3}`。
+  - 一个来源可以关联多个行业（逗号分开），至少一个。
+- `source update <id> [--name] [--type] [--url] [--industry] [--mapping] [--enabled|--disabled]`
+  - 从订阅源换成接口类型时，要连 `--mapping` 一起传。
+- `source remove <id>`：已入库的条目保留。
+- `source test <id>`：试抓取，不动健康状态；每个来源保留最近 20 次记录。
+- `source tests <id>`：看这些记录。
+
+### 字段映射（`--mapping`）怎么写
+
+```json
+{
+  "listPath": "hits",
+  "titleField": "title",
+  "urlField": "url",
+  "timeField": "created_at_i",
+  "heatField": "points",
+  "descField": "excerpt",
+  "headers": { "user-agent": "Mozilla/5.0 …" }
+}
+```
+
+| 字段 | 说明 |
+|---|---|
+| `listPath` | 列表在哪个字段，点号路径（`paper.title` 这种）；空或不写 = 整个返回就是数组 |
+| `titleField` / `titleTemplate` | 标题取哪个字段；或者模板，`{字段}` 占位（`{full_name}`）。二选一必填 |
+| `urlField` / `urlTemplate` | 链接同理；模板常用来拼详情页：`https://huggingface.co/papers/{paper.id}`。二选一必填 |
+| `timeField` | 发布时间；自动认 ISO 字符串、Unix 秒、常见日期写法 |
+| `heatField` | 热度；认纯数字，也认「691 万热度」「1.2k」「3.4M」 |
+| `descField` | 摘要 |
+| `urlRewrite` | `{ "pattern": "正则", "replace": "https://…/$1" }`：接口给的是内部地址时改写成能打开的地址（第一组用 `$1` 代回） |
+| `headers` | 附加请求头（有的接口认浏览器类的 User-Agent）。**请求头里可能有 key：保存时仍然明文返回给管理员，但不会进审计** |
+
+预置来源里有几种写法可照抄：Hacker News（`hits` + 字段）、Hugging Face 论文（模板拼链接）、知乎热榜（`target.url` + `urlRewrite`）、哔哩哔哩排行（`urlTemplate` + 嵌套热度 `stat.view`）。
+
+## 打分模型（`model`）
+
+OpenAI 兼容接口，后台配三项：接口地址、模型名、API Key。**Key 加密存库**（密钥是 Worker Secret `RADAR_MODEL_KEY`），读出来只有尾 4 位。
+
+- `model get`
+- `model set --base-url https://api.example.com/v1 --model <模型名> [--api-key <key>]`
+  - 不给 `--api-key` 时读环境变量 `RADAR_MODEL_API_KEY`，再没有就沿用已存的 key。**优先用环境变量，不要把 key 写在命令行里**（会进 shell 历史）。
+  - 接口地址要带版本前缀（一般是 `/v1`），系统在后面拼 `/chat/completions`。
+- `model test`：发一句最短的话看能不能回。
+
+没配模型时雷达照样采集入库，只是条目全是「未评」。
+
+## 运行设置（`settings`）
+
+- `settings get`：总开关、频率、档位阈值、每源条数、提示词。
+- `settings set [--enabled|--disabled] [--frequency 30] [--breaking 9] [--important 7] [--limit 30] [--prompt-file <文件>]`
+  - 改哪项传哪项，没传的保持原值。频率 5–1440 分钟；突发线 5–10；重要线要比突发线低；每源条数 5–100。
+  - 打分提示词默认用系统内置的；要自定义就写进文件用 `--prompt-file`，传空文件恢复默认。提示词里要写明「只输出 JSON」和 `results` 的字段格式（`index / score / summary / reason / countryCode / place / geoConfidence`），否则解析不了。
+  - 改阈值后，已评分的条目会跟着换档。
+
+## 立即扫描与运行记录（`run` / `runs`）
+
+- `run`：不等频率，立刻扫一轮，命令会等到跑完（最多 3 分钟）再输出结果。
+- `runs`：最近 20 轮；`runs <运行ID>` 看某一轮。
+- 一轮的数字：`抓到 N`（所有启用来源解析出的条数）→ `过滤后 N`（命中行业关键词的）→ `新增 N`（第一次见到的）→ `评了 N`（这一轮评上分的，含补评）→ `失败来源 N`。失败来源的名字和原因列在下面。
+
+## 地点校正（`geo`）
+
+模型没认出地点的条目可以人工标。
+
+- `geo list`：还没有地点的条目。
+- `geo set <条目ID> --country US --place "旧金山"`：按国家码与地名自动查落点；或直接 `--lat 37.77 --lng -122.42`；`--clear` 去掉地点。人工标的记为 `admin`、置信度 1，之后打分不会覆盖它。
+
+## 上线与排障
+
+| 现象 | 处理 |
+|---|---|
+| `settings set` / 保存模型报「还没有配置加密密钥」 | 接口服务没配 `RADAR_MODEL_KEY`，按 `docs/DEPLOY.md` 配上（与后台服务里是同一个值） |
+| 「模型 key 解不开」 | `RADAR_MODEL_KEY` 换过，重新 `model set` 一遍 |
+| 一直没新条目 | `settings get` 看开关与上一轮时间；`runs` 看每轮结果；`source list` 看来源是不是都失败了 |
+| 来源连续失败 | `source test <id>` 看报错：HTTP 4xx/5xx 多半是被挡或地址变了；「没有解析出条目」多半是格式变了、要改映射 |
+| 后台定时任务不跑 | 后台服务（`ech-radar-worker`）是单独部署的，见 `docs/DEPLOY.md`；本地验证用 `run` 手动触发 |

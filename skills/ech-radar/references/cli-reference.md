@@ -1,0 +1,87 @@
+# `ech radar` CLI 完整命令参考
+
+所有命令复用客户凭据槽（`ech auth login`，设备码确认），全部要登录。任意子命令加 `--json` 输出结构化数据。没装全局命令时把 `ech` 换成 `npx @niklauslu/ech-cli`。
+
+## 环境与登录
+
+- `ech env use prod` 切线上（默认 `local`）；`ech auth whoami` 看是否已登录。
+- 401 / 「请先登录」→ `ech auth login`。普通用户（没有管理角色）就能用；管理账号请用客户身份登录，不要 `--admin`。
+
+## 子命令
+
+### `ech radar overview`
+
+概览：雷达开关、上一轮与下一轮扫描时间、时间窗内三档条数、各行业与各来源的条数。
+
+| 参数 | 说明 |
+|---|---|
+| `--hours <n>` | 时间窗（小时），默认 24 |
+| `--json` | 输出 `RadarOverview` |
+
+`RadarOverview`：
+
+```jsonc
+{
+  "enabled": true,              // 总开关（后台运行设置）
+  "lastRunAt": "…",             // 上一轮扫描结束时间；没跑过是 null
+  "nextRunAt": "…",             // 按频率推的下一轮；关着或没跑过是 null
+  "tierCounts": { "breaking": 1, "important": 3, "normal": 12, "none": 2 },  // none = 未评
+  "sourceCounts": [{ "id": "…", "name": "量子位", "type": "rss", "count": 4 }],   // 按条数从多到少
+  "industryCounts": [{ "slug": "ai", "name": "AI 业界", "count": 18 }]
+}
+```
+
+### `ech radar list`
+
+热点列表，带分页。
+
+| 参数 | 说明 |
+|---|---|
+| `--hours <n>` | 时间窗（小时），默认 24，1–720 |
+| `--tier <t>` | `breaking` / `important` / `normal` / `none` |
+| `--industry <slug>` | 行业标识，如 `ai` |
+| `--source <id>` | 只看某个来源 |
+| `--sort <s>` | `score`（默认，按分数）/ `time`（按出现时间）/ `heat`（按来源热度） |
+| `--page <n>`、`--page-size <n>` | 默认第 1 页、每页 30，最多 100 |
+| `--json` | 输出 `{ items, page, pageSize, total }` |
+
+文本输出每条两到三行：`分数 档位  |  标题  |  来源  |  热度  |  国家码 地名`，下一行链接，再下一行摘要与理由。
+
+### `ech radar get <id>`
+
+单条详情，字段同列表里的 `items[]`，另带 `excerpt`（正文摘录，列表不带）。ID 必须是 UUID。
+
+## 条目字段（`RadarItem`）
+
+```jsonc
+{
+  "id": "UUID",
+  "source": { "id": "…", "name": "…", "type": "rss" },   // type：rss 订阅源 / json 接口
+  "industry": "ai",                    // 命中的行业标识
+  "title": "…",
+  "url": "https://…",                  // 归一化后的链接（去掉了跟踪参数）
+  "heat": 6910000,                     // 来源自带的热度；来源没有就是 null
+  "publishedAt": "…",                  // 发布时间；没有就是 null
+  "firstSeenAt": "…",
+  "score": 9.2,                        // 0–10；没评是 null
+  "tier": "breaking",                  // breaking / important / normal；没评是 null
+  "summary": "一句话说清发生了什么",
+  "reason": "给这个分数的理由",
+  "countryCode": "US",                 // ISO 3166-1 两位码；没有地点时下面几项都是 null
+  "place": "旧金山",                    // 中文地名
+  "lat": 37.77, "lng": -122.42,
+  "geoSource": "llm",                  // llm 模型抽的 / admin 人工改的
+  "geoConfidence": 0.9,                // 0–1；只到国家的不超过 0.5
+  "excerpt": "…"                       // 只有 get 带
+}
+```
+
+## 错误含义
+
+| 现象 | 原因与处理 |
+|---|---|
+| 401 | 没登录，`ech auth login` |
+| 400「最多回看 7 天」之类 | 参数超范围，按提示改 |
+| 404 | ID 不对，或条目已过期清掉（保留 30 天） |
+| 列表是空的 | 该时间窗内没有条目：拉大 `--hours`，或问运营雷达是否开着、来源是否启用（`ech admin radar settings get` / `source list`） |
+| 很多条「未评」 | 模型没配好或一直调用失败，让运营看 `ech admin radar model test` 与 `runs` |
