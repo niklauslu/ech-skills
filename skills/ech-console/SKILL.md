@@ -41,7 +41,7 @@ ech env use prod      # 连线上（默认内置，只需一次；本地开发�
 ech auth login        # 弹出浏览器确认授权码；CLI 不经手账号密码
 ```
 
-确认组织：`ech org current` 不对就 `ech org use <组织 ID>`；要给客户再建一个组织用 `ech org create --name <名称> --type enterprise`（创建者即所有者，创建后自动切换；受管理员配置的组织数量配额限制，默认 1，可在 `ech org list` 查看当前配额）。**积分挂在组织上**：AI 创作消耗的是当前组织的积分池，切组织前先确认要对的池子。
+确认组织：`ech org current` 不对就 `ech org use <组织 ID>`；要给客户再建一个组织用 `ech org create --name <名称> --type enterprise`（创建者即所有者，创建后自动切换；受管理员配置的组织数量配额限制，默认 1，可在 `ech org list` 查看当前配额）。**积分分层**：个人积分池用 `ech credits` 查看（忽略当前组织）；组织积分池供 AI 创作/获客按当前组织消耗，需要给组织补钱时，由目标组织的 `owner` 用 `ech org allocate <组织 ID> --amount <数量>` 从个人积分单向划拨（`admin` / `member` 不可操作）。
 
 ## 任务全生命周期（建 → 接活 → 交付 → 评判 → 改派）
 
@@ -90,6 +90,8 @@ ech task list --project <项目ID> [--priority low|normal|high]  只看项目里
 ```
 ech auth whoami                    确认登录身份
 ech org current / use <ID>         当前组织与切换
+ech credits                        查看我的个人积分余额与流水（忽略当前组织）
+ech org allocate <ID> --amount N   从个人积分分配给组织（仅限目标组织 owner）
 ech task list                      接活（当前组织，详情见 references/tasks.md）
 ech project list                   我参与的项目（项目协作）
 ech task inbox [--created]         我的任务收件箱（跨组织只读）

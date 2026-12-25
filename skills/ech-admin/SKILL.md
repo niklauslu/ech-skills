@@ -42,7 +42,7 @@ ech auth login --admin  # 管理员身份：打开运营后台确认页，凭据
 | `ech admin org …` / `ech org …`               | 组织页 / 客户侧组织管理                                               |
 | `ech lead …`                                  | 线索页（状态、转化）                                                  |
 | `ech admin contract …` / `ech contract …`     | 合同页 / 客户侧只读                                                   |
-| `ech admin credits …` / `ech org billing`     | 积分查看与调整 / 客户侧计费全貌                                       |
+| `ech admin credits show\|adjust\|user\|user-adjust` / `ech credits` / `ech org allocate` | 组织与个人积分查看与调整 / 个人积分 / 仅 owner 单向划拨至组织 |
 | `ech admin task-type …` / `ech admin task …`  | 任务类型配置 / 任务记录（只读）                                       |
 | `ech admin prospect runs / prompts / price`   | 容易获客页（提示词、单价、逐轮运行记录）                               |
 | `ech admin ai provider                        | model                                                                 | tasks`              | AI 创作配置页 |
