@@ -66,9 +66,10 @@ ech learn categories
 | `--page-size <n>` | 每页条数，默认 9，上限 24 |
 | `--json` | 输出 `{ items, total, page, pageSize, totalPages }` |
 
-`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, progress, inProgress }`。
+`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, entitled, progress, inProgress }`。
 - `categories`：多分类标签 `{ id, name, slug }[]`（至少一个；学员端叫「方向」）。
-- `accessType`：`public`（公开）或 `login`（登录可见）；`paid` 未开放。
+- `accessType`：三档——`public`（公开，游客可看）、`login`（登录可见）、`paid`（付费：要登录且由管理员开通，暂不接支付）。
+- `entitled`：付费课且当前账号已开通为 `true`，其余都是 `false`。卡片要不要挂「付费」锁看它：`paid && !entitled`。
 - `progress`：未登录或无记录为 `null`，否则 `{ completed, total }`。
 - `inProgress`：课程下还有「制作中」的章或课时时为 `true`；`lessonCount` 只算已发布课时。
 
@@ -88,7 +89,7 @@ ech learn courses --page 2 --page-size 9 --json
 
 `LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categories, series, instructor, lessonCount, inProgress, accessible, outline, progress }`
 - `categories`：多方向标签；`series`：所属已发布系列 `{ id, title, slug }[]`。
-- `accessible`：当前访客能不能学；`login` 课未登录为 `false`。
+- `accessible`：当前访客能不能学；`login` 课未登录、`paid` 课未登录或没开通时为 `false`。
 - `outline`：目录树（章 `kind=chapter` / 课时 `kind=lesson`），节点 `{ id, kind, lessonType, title, status, sections, children }`；`status` 为 `published` 或 `placeholder`（制作中，章占位时整棵子树都算占位）；`lessonType` 由有无视频推导，有视频为 `video`，否则 `markdown`（章为 `null`）；`sections` 是课时正文里 `##` 小节的标题 `{ id, text }[]`（没有小节、制作中、登录课未登录时为空数组）。
 - `progress`：匿名或没学过为 `null`；否则 `{ completedLessonIds, lastLessonId, completed, total }`。
 
@@ -105,7 +106,7 @@ ech learn courses --page 2 --page-size 9 --json
 `LearnLessonPayload`：`{ lessonId, courseId, courseTitle, courseSlug, title, lessonType, placeholder, contentMd, videoUrl, videos }`。
 - 正文是 Markdown（`contentMd`）；一个课时可挂多条讲解视频，`videos` 是按播放顺序排列的 `{ id, title, url }[]`，`videoUrl` 是第一条的地址（兼容字段，没有视频为 `null`）；图文和视频可以同时有。
 - `placeholder` 为 `true` 表示这一节还在制作中：`contentMd` 为空、`videoUrl` 为 `null`、`videos` 为空数组，不能标记完成（CLI 会直接提示「制作中」）。
-- 权限：`login` 课未登录报「请先登录」；登录了但不可学报 403。
+- 权限：`login` 课、`paid` 课未登录报 401「请先登录」；`paid` 课登录了但没开通报 403「这是付费课程，开通后才能学习」。
 
 ### `ech learn resume`
 
@@ -146,7 +147,8 @@ ech learn courses --page 2 --page-size 9 --json
 | 现象 | 原因与处理 |
 |---|---|
 | 401 / 「请先登录」 | `login` 课读课时需要登录；`ech auth login` 后再试 |
-| 403 / 「没有权限学习这门课程」 | 当前账号不能学这门课（登录可见课需换有权限账号；付费课暂未开放） |
+| 403 / 「这是付费课程，开通后才能学习」 | 付费课还没给这个账号开通：让用户找管理员开通（运营侧 `ech admin learn access grant <用户ID> <课程ID>`），不要反复重试 |
+| 403 / 「没有权限学习这门课程」 | 当前账号不能学这门课 |
 | 404 / 「这门课程不存在」 | slug 不对，或课程未发布 |
 | 404 / 「这个系列不存在」 | 系列 slug 不对，或系列未发布 |
 | 「这个课时不存在」 | lessonId 不对，或课时不属于这门课 |

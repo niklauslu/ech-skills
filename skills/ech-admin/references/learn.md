@@ -35,11 +35,11 @@ ech admin files upload <封面.png> --purpose case-cover                      # 
 ```bash
 ech admin learn category list                                              # 取分类 ID（课程至少挂一个分类）
 ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID[,分类ID…]> \
-  [--summary <简介>] [--instructor-id <讲师ID>] [--access-type public|login] [--cover-file-id <封面文件ID>] --json
+  [--summary <简介>] [--instructor-id <讲师ID>] [--access-type public|login|paid] [--cover-file-id <封面文件ID>] --json
 ```
 
 - 记下返回的课程 `id`；`--slug` 全局唯一（小写字母、数字、中划线），学员页地址是 `/courses/<slug>`。
-- 新建是草稿，排好目录再发布；`--access-type` 只有 `public`（公开）与 `login`（登录可见），`paid` 是预留、写不进。
+- 新建是草稿，排好目录再发布；`--access-type` 三档：`public`（公开，游客可看）、`login`（登录可见）、`paid`（付费：要登录且由管理员给学员开通，暂不接支付，见下面「付费课开通」）。
 
 **③ 排目录（章 + 课时）**
 
@@ -158,8 +158,8 @@ ech admin learn instructor delete <讲师ID>      # 关联课程自动解绑，�
 ## 课程
 
 ```
-ech admin learn course list [--category-id <ID>] [--instructor-id <ID>] [--status draft|published] [--access-type public|login] [--q <关键词>]
-ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID[,分类ID…]> [--summary <简介>] [--instructor-id <ID>] [--access-type public|login] [--cover-file-id <文件ID>]
+ech admin learn course list [--category-id <ID>] [--instructor-id <ID>] [--status draft|published] [--access-type public|login|paid] [--q <关键词>]
+ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID[,分类ID…]> [--summary <简介>] [--instructor-id <ID>] [--access-type public|login|paid] [--cover-file-id <文件ID>]
 ech admin learn course update <课程ID> [--title --slug --category-id <ID[,ID…]> --summary --instructor-id none --access-type --cover-file-id none]
 ech admin learn course publish <课程ID>        # 至少一个已完成（非制作中）的课时
 ech admin learn course unpublish <课程ID>
@@ -167,7 +167,7 @@ ech admin learn course delete <课程ID>          # 目录、分类关联、系�
 ech admin learn course open <课程地址>            # 用系统浏览器打开课程页；不用登录
 ```
 
-- 访问权限只有 `public`（公开）与 `login`（登录可见）；`paid` 只是预留，接口拒绝写入（提示「付费课程暂未开放」）。
+- 访问权限三档：`public`（公开）、`login`（登录可见）、`paid`（付费）。付费课要登录，并由管理员开通后才能学；开通用 `ech admin learn access …` 或后台用户详情的「课程开通」页签。课程从付费改回公开 / 登录时，已有的开通记录留着不动。
 - 分类是标签：`--category-id` 多个用英文逗号分隔，至少给一个；按分类筛选走关联表去重。`update` 给了就是整组替换。
 - 课程建好是草稿：排好目录再 `publish`。发布只要求至少 1 个已发布课时，图文和视频都可以，不再强制每节配视频。封面用 `--cover-file-id`（图片文件，后台传也行）。
 - 课程地址 `--slug` 全局唯一。
@@ -231,3 +231,20 @@ ech admin learn course video-remove <视频ID>
 ech admin learn progress list [--q <姓名或账号>] [--page <n>] [--page-size <n>]
 ech admin learn progress detail <用户ID>   # 他在各课程的进度明细（list 里能看到用户 ID）
 ```
+
+明细末尾会列出这位学员已开通的付费课。
+
+## 付费课开通
+
+课程的访问权限是 `paid`（付费）时，学员要登录且由管理员开通才能学。**暂不接支付**，开通是手动的：
+
+```bash
+ech admin learn course list --access-type paid        # 哪些课是付费的
+ech admin learn access list <用户ID>                   # 他已开通的付费课
+ech admin learn access grant <用户ID> <课程ID>         # 开通（重复开通是幂等的）
+ech admin learn access revoke <用户ID> <课程ID>        # 撤销：学员立刻不能学，学习记录保留
+```
+
+- 用户 ID 从 `ech admin user list` 拿。后台对应入口在**用户管理 → 用户详情 → 课程开通**页签（不放学情页：学情页只有学过课的人，而最需要开通的往往是刚注册、还没学过的）。
+- 只有访问权限是 `paid` 的课能开通；对公开 / 登录课开通会报「这门课不是付费课程，不需要开通」。
+- 撤销可逆，重新 `grant` 即可。学员端读没开通的付费课课时返回 403「这是付费课程，开通后才能学习」。
