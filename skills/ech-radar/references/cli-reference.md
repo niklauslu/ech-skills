@@ -82,6 +82,6 @@
 |---|---|
 | 401 | 没登录，`ech auth login` |
 | 400「最多回看 7 天」之类 | 参数超范围，按提示改 |
-| 404 | ID 不对，或条目已过期清掉（保留 30 天） |
+| 404 | ID 不对（条目不存在） |
 | 列表是空的 | 该时间窗内没有条目：拉大 `--hours`，或问运营雷达是否开着、来源是否启用（`ech admin radar settings get` / `source list`） |
 | 很多条「未评」 | 模型没配好或一直调用失败，让运营看 `ech admin radar model test` 与 `runs` |

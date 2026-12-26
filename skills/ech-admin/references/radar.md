@@ -5,8 +5,8 @@
 ## 它怎么运转
 
 - **管道**：采集 → 去重（按链接算指纹）→ 按行业关键词归档 → 模型打分（顺带抽地点）→ 入库。
-- **谁在跑**：单独一个后台服务（`apps/radar-worker`，Cloudflare Worker 的定时任务，每 5 分钟被叫一次）。到没到扫描频率由运行设置里的 `frequencyMinutes` 决定，总开关关着就不动。接口服务（`ech-api`）只管配置与查询。
-- **条目保留 30 天**；模型只评最近 7 天出现、还没评分的条目，每轮最多 200 条，同一条连续失败 3 次后不再评。
+- **谁在跑**：单独一个后台服务（`apps/radar-worker`，Cloudflare Worker 的定时任务，每 30 分钟被叫一次）。到没到扫描频率由运行设置里的 `frequencyMinutes` 决定，总开关关着就不动。接口服务（`ech-api`）只管配置与查询。
+- **数据保留分层**：原始抓取响应 gzip 压缩后存现有 R2（`ech-files` 的 `radar/raw/YYYY-MM-DD/` 前缀），默认保留 **7 天**（`rawRetentionDays` 可配，0 关闭保存）；**清洗后的条目作为历史存档暂不自动删除**；运行记录保留 30 天；模型只评最近 7 天出现、还没评分的条目，每轮最多 200 条，同一条连续失败 3 次后不再评。
 - 全平台一套配置、一份条目，不分组织。
 
 ## 标准工作流：新来源从加到用
@@ -87,8 +87,8 @@ OpenAI 兼容接口，后台配三项：接口地址、模型名、API Key。**K
 ## 运行设置（`settings`）
 
 - `settings get`：总开关、频率、档位阈值、每源条数、提示词。
-- `settings set [--enabled|--disabled] [--frequency 30] [--breaking 9] [--important 7] [--limit 30] [--prompt-file <文件>]`
-  - 改哪项传哪项，没传的保持原值。频率 5–1440 分钟；突发线 5–10；重要线要比突发线低；每源条数 5–100。
+- `settings set [--enabled|--disabled] [--frequency 30] [--breaking 9] [--important 7] [--limit 30] [--raw-days 7] [--prompt-file <文件>]`
+  - 改哪项传哪项，没传的保持原值。频率 30–1440 分钟；突发线 5–10；重要线要比突发线低；每源条数 5–100；原始快照保留 0–90 天（0 = 关闭保存，默认 7 天）。
   - 打分提示词默认用系统内置的；要自定义就写进文件用 `--prompt-file`，传空文件恢复默认。提示词里要写明「只输出 JSON」和 `results` 的字段格式（`index / score / summary / reason / countryCode / place / geoConfidence`），否则解析不了。
   - 改阈值后，已评分的条目会跟着换档。
 
