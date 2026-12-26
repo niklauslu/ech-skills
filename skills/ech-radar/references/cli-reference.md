@@ -51,7 +51,16 @@
 
 ### `ech radar get <id>`
 
-单条详情，字段同列表里的 `items[]`，另带 `excerpt`（正文摘录，列表不带）。ID 必须是 UUID。
+单条详情，字段同列表里的 `items[]`，另带 `excerpt`（正文摘录，列表不带）、`discussion`（高分 HN 等公开源的顶层评论摘要，没有时为 `null`）和 `relatedItems`（同题其他来源列表）。ID 必须是 UUID。
+
+### `ech radar brief [YYYY-MM-DD]`
+
+查看每日简报。不给日期时列出最近 10 份；给日期（北京时间 `YYYY-MM-DD`）时输出该日完整简报与 Markdown 正文。
+
+| 参数 | 说明 |
+|---|---|
+| `--industry <slug>` | 行业标识，默认 `ai` |
+| `--json` | 输出 `RadarBrief` 或 `RadarBrief[]` |
 
 ## 条目字段（`RadarItem`）
 
@@ -76,9 +85,16 @@
   "lat": 37.77, "lng": -122.42,
   "geoSource": "llm",                  // llm 模型抽的 / admin 人工改的
   "geoConfidence": 0.9,                // 0–1；只到国家的不超过 0.5
+  "clusterId": "UUID 或 null",         // 同题聚类主条目 id；无同题为 null
+  "clusterCount": 2,                   // 同题报道数（含自身，>= 1）
+  "discussionSummary": "…",            // 社区讨论一句话摘要；没有时为 null
+  "discussion": { "platform": "Hacker News", "url": "…", "commentCount": 6, "summary": "…", "points": ["…"], "fetchedAt": "…" }, // 只有 get 带
+  "relatedItems": [{ "id": "…", "sourceName": "…", "title": "…", "url": "…", "score": 8.5, "shownAt": "…" }], // 只有 get 带
   "excerpt": "…"                       // 只有 get 带
 }
 ```
+
+文本输出 `list`/`get` 在有同题条目时追加 `同题 N 源`，有讨论摘要时追加 `讨论：…`；`get` 另列出社区讨论要点与同题其他来源。
 
 ## 错误含义
 

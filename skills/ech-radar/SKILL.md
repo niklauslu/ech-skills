@@ -24,8 +24,9 @@ description: 「容易创造 · 容易雷达」按行业看 AI 热点（ech rada
    - 只看大事：`ech radar list --tier breaking`（突发）或 `--tier important`
    - 回看几天：`--hours 72`（最长 720）；换排序：`--sort time`（最新）/ `--sort heat`（来源自带的热度）
    - 只看某个行业：`--industry ai`；只看某个话题：`--tag 大模型`（有哪些标签看 `overview` 的「标签」一行）；翻页：`--page 2 --page-size 50`
-4. **看详情**：`ech radar get <id>`，比列表多带正文摘录 `excerpt`。
-5. **汇报**：按档位从高到低组织，每条写「分数 + 标题 + 一句话摘要 + 话题标签 + 地点 + 来源 + 链接」；说明时间窗与样本量（`共 N 条`），不要把「未评」的条目当成低分。
+4. **看详情**：`ech radar get <id>`，比列表多带正文摘录 `excerpt`、社区讨论摘要 `discussion`（高分 HN 等公开源）和同题其他来源 `relatedItems`。
+5. **看每日简报**：`ech radar brief`（列出最近 10 份）或 `ech radar brief 2026-12-26 --industry ai`（查看指定日期简报正文 Markdown）。
+6. **汇报**：按档位从高到低组织，每条写「分数 + 标题 + 一句话摘要 + 话题标签 + 地点 + 来源 + 链接」；说明时间窗与样本量（`共 N 条`），不要把「未评」的条目当成低分。
 
 ## 规则
 
@@ -48,4 +49,4 @@ npx @niklauslu/ech-cli skill install --radar   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.15.0 -->
+<!-- skill-version: 0.16.0 -->
