@@ -47,4 +47,4 @@ npx @niklauslu/ech-cli skill install --radar   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.14.1 -->
+<!-- skill-version: 0.14.2 -->
