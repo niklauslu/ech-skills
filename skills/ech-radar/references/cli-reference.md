@@ -39,6 +39,7 @@
 | 参数 | 说明 |
 |---|---|
 | `--hours <n>` | 时间窗（小时），默认 24，1–720 |
+| `--date YYYY-MM-DD` | 按北京时间自然日筛选（传了它时忽略 `--hours`；非法日期直接报错） |
 | `--tier <t>` | `breaking` / `important` / `normal` / `none` |
 | `--industry <slug>` | 行业标识，如 `ai`；主行业或关联行业里有它都算 |
 | `--tag <标签>` | 话题标签，如 `大模型`（有哪些看 `overview` 的 `tagCounts`） |
@@ -106,3 +107,13 @@
 | 列表是空的 | 该时间窗内没有条目：拉大 `--hours`，或问运营雷达是否开着、来源是否启用（`ech admin radar settings get` / `source list`） |
 | 很多条「未评」 | 先看是不是老条目：出现时间比评分窗口（默认 48 小时）早的不会再评。新条目也一直未评，才是模型没配好或一直调用失败，让运营看 `ech admin radar model test` 与 `runs` |
 | 按标签筛不出来 | 标签要和 `overview` 里 `tagCounts` 的写法完全一致；那里是空的说明模型还没评出新条目，或运营还没给行业配标签词表 |
+
+## `ech radar open`
+
+在浏览器打开容易雷达网页（不调后端接口）。
+
+- `ech radar open`：打开地图首页（`prod` 为 `https://radar.davincat.com/`，`local` 为 `http://localhost:27811/`）
+- `ech radar open --tab map|list|briefs`：打开对应视图（非法值报错退出）
+- `ech radar open --industry <slug>`：打开指定行业页 `/industry/<slug>`
+- `--site <url>`：手动指定雷达站地址（未知环境必传）
+- `--url-only`：只打印地址，不打开浏览器
