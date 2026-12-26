@@ -41,7 +41,7 @@ ech env use prod      # 连线上（默认内置，只需一次；本地开发�
 ech auth login        # 弹出浏览器确认授权码；CLI 不经手账号密码
 ```
 
-确认组织：`ech org current` 不对就 `ech org use <组织 ID>`；要给客户再建一个组织用 `ech org create --name <名称> --type enterprise`（创建者即所有者，创建后自动切换；受管理员配置的组织数量配额限制，默认 1，可在 `ech org list` 查看当前配额）。**积分分层**：个人积分池用 `ech credits` 查看（忽略当前组织）；组织积分池供 AI 创作/获客按当前组织消耗，需要给组织补钱时，由目标组织的 `owner` 用 `ech org allocate <组织 ID> --amount <数量>` 从个人积分单向划拨（`admin` / `member` 不可操作）。
+确认组织：`ech org current` 不对就 `ech org use <组织 ID>`；要给客户再建一个组织用 `ech org create --name <名称> --type enterprise`（创建者即所有者，创建后自动切换；受管理员配置的组织数量配额限制，默认 1，可在 `ech org list` 查看当前配额）。**积分分层**：个人积分池用 `ech credits` 查看（忽略当前组织，可用于 `ech learn buy <slug>` 开通付费课程）；组织积分池供 AI 创作/获客按当前组织消耗，需要给组织补钱时，由目标组织的 `owner` 用 `ech org allocate <组织 ID> --amount <数量>` 从个人积分单向划拨（`admin` / `member` 不可操作）。
 
 ## 任务全生命周期（建 → 接活 → 交付 → 评判 → 改派）
 
@@ -121,4 +121,4 @@ npx @niklauslu/ech-cli skill install
 
 装完重启会话加载新版；`ech --version` 应等于最新版本。不要凭旧记忆行事——升级后重读本文件。
 
-<!-- skill-version: 0.14.2 -->
+<!-- skill-version: 0.15.0 -->

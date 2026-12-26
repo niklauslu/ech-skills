@@ -35,11 +35,11 @@ ech admin files upload <封面.png> --purpose case-cover                      # 
 ```bash
 ech admin learn category list                                              # 取分类 ID（课程至少挂一个分类）
 ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID[,分类ID…]> \
-  [--summary <简介>] [--instructor-id <讲师ID>] [--access-type public|login|paid] [--cover-file-id <封面文件ID>] --json
+  [--summary <简介>] [--instructor-id <讲师ID>] [--access-type public|login|paid] [--price-credits <积分>] [--cover-file-id <封面文件ID>] --json
 ```
 
 - 记下返回的课程 `id`；`--slug` 全局唯一（小写字母、数字、中划线），学员页地址是 `/courses/<slug>`。
-- 新建是草稿，排好目录再发布；`--access-type` 三档：`public`（公开，游客可看）、`login`（登录可见）、`paid`（付费：学员登录后申请开通、管理员审核，也可以直接给学员开通；暂不接支付，见下面「付费课开通」）。
+- 新建是草稿，排好目录再发布；`--access-type` 三档：`public`（公开，游客可看）、`login`（登录可见）、`paid`（付费：可设 `--price-credits` 支持个人积分自助开通，同时也支持申请审核或后台直接开通，见下面「付费课开通」）。
 
 **③ 排目录（章 + 课时）**
 
@@ -159,8 +159,8 @@ ech admin learn instructor delete <讲师ID>      # 关联课程自动解绑，�
 
 ```
 ech admin learn course list [--category-id <ID>] [--instructor-id <ID>] [--status draft|published] [--access-type public|login|paid] [--q <关键词>]
-ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID[,分类ID…]> [--summary <简介>] [--instructor-id <ID>] [--access-type public|login|paid] [--cover-file-id <文件ID>]
-ech admin learn course update <课程ID> [--title --slug --category-id <ID[,ID…]> --summary --instructor-id none --access-type --cover-file-id none]
+ech admin learn course create --title <标题> --slug <地址> --category-id <分类ID[,分类ID…]> [--summary <简介>] [--instructor-id <ID>] [--access-type public|login|paid] [--price-credits <积分>] [--cover-file-id <文件ID>]
+ech admin learn course update <课程ID> [--title --slug --category-id <ID[,ID…]> --summary --instructor-id none --access-type --price-credits <积分|none> --cover-file-id none]
 ech admin learn course publish <课程ID>        # 至少一个已完成（非制作中）的课时
 ech admin learn course unpublish <课程ID>
 ech admin learn course delete <课程ID>          # 目录、分类关联、系列编排与进度一并清掉
@@ -236,27 +236,28 @@ ech admin learn progress detail <用户ID>   # 他在各课程的进度明细（
 
 ## 付费课开通
 
-课程的访问权限是 `paid`（付费）时，学员要登录且**开通后**才能学。**暂不接支付**，走「学员申请、管理员审核」，管理员也可以不等申请直接开通：
+课程的访问权限是 `paid`（付费）时，学员要登录且**开通后**才能学。支持**个人积分自助开通**（课程配了 `priceCredits > 0`），也保留「学员申请、管理员审核」与后台手动开通：
 
-- **学员侧**：在课程页点「申请开通」（或 `ech learn apply <课程地址>`），可以附一句说明（已付款的写付款信息）；结果在学习站「我的课程 → 已开通」里看（已开通 / 审核中 / 未通过）。
-- **运营侧**：每件事记在**开通台账**上——一个学员对一门课一行，申请、通过、拒绝、撤销都在这一行。后台入口在**容易学习 → 课程开通**（侧栏和页签有待审核数量的角标）；用户详情的「课程开通」页签只读。
+- **学员侧**：课程配了积分价格时，点「用 N 积分开通」（或 `ech learn buy <课程地址>`），强制扣个人积分池（忽略组织），立即生效；否则点「申请开通」（或 `ech learn apply <课程地址>`），可以附一句说明。结果在学习站「我的课程 → 已开通」里看（已开通 / 审核中 / 未通过）。
+- **运营侧**：每件事记在**开通台账**上——一个学员对一门课一行，申请、通过、拒绝、积分开通、撤销都在这一行。积分开通会快照实付积分 `creditsSpent` 与流水单号 `ledgerRefId`，来源标「积分开通」（`purchase`）。后台入口在**容易学习 → 课程开通**（侧栏和页签有待审核数量的角标）；用户详情的「课程开通」页签只读，「个人积分」页签可查看扣费流水与调整积分。
 
 ```bash
-ech admin learn course list --access-type paid                    # 哪些课是付费的
-ech admin learn access requests [--status pending|approved|declined|revoked] [--course <课程ID>] [--q <关键词>]   # 开通台账（不给 --status 是全部状态）
+ech admin learn course list --access-type paid                    # 哪些课是付费的（含积分价）
+ech admin learn course update <课程ID> --price-credits <积分|none>  # 设置 / 清除自助开通积分价格
+ech admin learn access requests [--status pending|approved|declined|revoked] [--course <课程ID>] [--q <关键词>]   # 开通台账（含积分开通的实付积分与流水单号）
 ech admin learn access approve <记录ID> [--note <说明>]            # 审核通过；未通过的申请也能用它直接开通
 ech admin learn access decline <记录ID> [--note <说明>]            # 拒绝；说明学员看得到
 ech admin learn access list <用户ID>                               # 他已开通的付费课
 ech admin learn access grant <用户ID> <课程ID> [--note <说明>]     # 不等申请直接开通（重复开通是幂等的）；说明是内部备注
-ech admin learn access revoke <用户ID> <课程ID>                    # 撤销：学员立刻不能学，学习记录保留
+ech admin learn access revoke <用户ID> <课程ID>                    # 撤销：学员立刻不能学，学习记录保留（积分开通不会自动退款）
 ```
 
+- 只有付费课能设 `--price-credits`；设为 `none` 清除后只走申请 / 手动开通。
 - 记录 ID 从 `access requests` 的输出里拿；用户 ID 从 `ech admin user list` 拿（`grant` 认用户 ID；后台页面的「手动开通」认登录账号）。
-- 只有访问权限是 `paid` 的课能申请、开通；对公开 / 登录课开通会报「这门课不是付费课程，不需要开通」。
-- 拒绝时填的说明就是学员看到的未通过理由；通过和手动开通时填的说明只留在台账里，是内部备注，不给学员。被拒或被撤销后学员可以重新申请，回到同一条记录上。
-- 学员自己申请过的课，再用 `grant` / `approve` 开通，来源仍记「学员申请」。
-- 撤销可逆，重新 `grant` 即可。学员端读没开通的付费课课时返回 403「这是付费课程，开通后才能学习」。
-- 审核结果不发通知，学员在学习站自己看状态。
+- 只有访问权限是 `paid` 的课能申请、开通、买课；对公开 / 登录课开通会报「这门课不是付费课程，不需要开通」。
+- 拒绝时填的说明就是学员看到的未通过理由；通过和手动开通时填的说明只留在台账里，是内部备注，不给学员。被拒或被撤销后学员可以重新申请（或再次用积分开通），回到同一条记录上。
+- 学员自己申请过的课，再用 `grant` / `approve` 开通，来源仍记「学员申请」；曾积分开通后被撤销再由管理员重开，来源记「手动开通」。
+- 撤销积分开通**不会自动退积分**；如需退回，请到后台「用户详情 → 个人积分」或 `ech admin credits user-adjust` 手动调整并写明原因。
 
 ## 收藏记录
 

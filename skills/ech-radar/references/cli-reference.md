@@ -11,7 +11,7 @@
 
 ### `ech radar overview`
 
-概览：雷达开关、上一轮与下一轮扫描时间、时间窗内三档条数、各行业与各来源的条数。
+概览：雷达开关、上一轮与下一轮扫描时间、时间窗内三档条数、各行业、各话题标签与各来源的条数。
 
 | 参数 | 说明 |
 |---|---|
@@ -27,7 +27,8 @@
   "nextRunAt": "…",             // 按频率推的下一轮；关着或没跑过是 null
   "tierCounts": { "breaking": 1, "important": 3, "normal": 12, "none": 2 },  // none = 未评
   "sourceCounts": [{ "id": "…", "name": "量子位", "type": "rss", "count": 4 }],   // 按条数从多到少
-  "industryCounts": [{ "slug": "ai", "name": "AI 业界", "count": 18 }]
+  "industryCounts": [{ "slug": "ai", "name": "AI 业界", "count": 18 }],          // 一条关联了几个行业就各计一次
+  "tagCounts": [{ "tag": "大模型", "count": 5 }]                                 // 话题标签，按条数从多到少；没有标签时是空数组
 }
 ```
 
@@ -39,13 +40,14 @@
 |---|---|
 | `--hours <n>` | 时间窗（小时），默认 24，1–720 |
 | `--tier <t>` | `breaking` / `important` / `normal` / `none` |
-| `--industry <slug>` | 行业标识，如 `ai` |
+| `--industry <slug>` | 行业标识，如 `ai`；主行业或关联行业里有它都算 |
+| `--tag <标签>` | 话题标签，如 `大模型`（有哪些看 `overview` 的 `tagCounts`） |
 | `--source <id>` | 只看某个来源 |
 | `--sort <s>` | `score`（默认，按分数）/ `time`（按出现时间）/ `heat`（按来源热度） |
 | `--page <n>`、`--page-size <n>` | 默认第 1 页、每页 30，最多 100 |
 | `--json` | 输出 `{ items, page, pageSize, total }` |
 
-文本输出每条两到三行：`分数 档位  |  标题  |  来源  |  热度  |  国家码 地名`，下一行链接，再下一行摘要与理由。
+文本输出每条两到三行：`分数 档位  |  标题  |  来源  |  #标签 #标签  |  热度  |  国家码 地名`（没有标签、热度或地点的那几段省略），下一行链接，再下一行摘要与理由。
 
 ### `ech radar get <id>`
 
@@ -57,7 +59,9 @@
 {
   "id": "UUID",
   "source": { "id": "…", "name": "…", "type": "rss" },   // type：rss 订阅源 / json 接口
-  "industry": "ai",                    // 命中的行业标识
+  "industry": "ai",                    // 主行业标识
+  "industries": ["ai"],                // 关联的全部行业（模型复核过的结果，含主行业）
+  "tags": ["大模型", "产品发布"],        // 话题标签，0–3 个，来自行业的标签词表
   "title": "…",
   "url": "https://…",                  // 归一化后的链接（去掉了跟踪参数）
   "heat": 6910000,                     // 来源自带的热度；来源没有就是 null
@@ -84,4 +88,5 @@
 | 400「最多回看 7 天」之类 | 参数超范围，按提示改 |
 | 404 | ID 不对（条目不存在） |
 | 列表是空的 | 该时间窗内没有条目：拉大 `--hours`，或问运营雷达是否开着、来源是否启用（`ech admin radar settings get` / `source list`） |
-| 很多条「未评」 | 模型没配好或一直调用失败，让运营看 `ech admin radar model test` 与 `runs` |
+| 很多条「未评」 | 先看是不是老条目：出现时间比评分窗口（默认 48 小时）早的不会再评。新条目也一直未评，才是模型没配好或一直调用失败，让运营看 `ech admin radar model test` 与 `runs` |
+| 按标签筛不出来 | 标签要和 `overview` 里 `tagCounts` 的写法完全一致；那里是空的说明模型还没评出新条目，或运营还没给行业配标签词表 |

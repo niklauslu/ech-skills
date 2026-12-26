@@ -1,5 +1,28 @@
 # 合同、积分与应用
 
+## 积分（个人池与组织池）
+
+平台采用「个人积分池（底层 = `personal_owner_user_id = userId` 的个人组织）+ 组织积分池」分层，无双账本：
+
+- **个人积分**：用于「容易学习」自助开通付费课（`ech learn buy <slug>`，强制扣个人池，忽略 `X-Org-Id`）；也可单向划拨给自己作为 `owner` 的启用组织。
+- **组织积分**：由对公合同生效入池、后台调账、或所有者从个人积分划拨入池；用于 AI 创作 / 容易获客消耗（流水记操作人 `actor_user_id`）。
+
+```bash
+# 运营侧
+ech admin credits show <组织ID> [--page 1] [--page-size 20]
+ech admin credits adjust <组织ID> <数量或 --delta=数量> --note <原因>
+ech admin credits user <用户ID> [--page 1] [--page-size 20]
+ech admin credits user-adjust <用户ID> <数量或 --delta=数量> --note <原因>
+
+# 用户侧
+ech credits [--page 1] [--page-size 20]
+ech org allocate <组织ID> --amount <正整数> [--note <备注>] [--ref <防重单号>]
+```
+
+- 流水类型：`topup`（充值）/ `adjust`（调整）/ `consume`（消费）/ `refund`（退款）/ `transfer_out`（划出）/ `transfer_in`（划入）。
+- `credits.allocate` 一期仅支持「个人 → 组织」单向划拨，且操作人必须是目标组织的 `owner`（`admin` / `member` 会返回 403）。
+- 课程自助开通扣费的 `feature` 为 `learn.course.purchase`，`note` 为课程标题，`refId` 同步记在 `learn_access_records.ledger_ref_id` 上。
+
 ## 合同（后台合同页）
 
 ```

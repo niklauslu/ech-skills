@@ -66,9 +66,10 @@ ech learn categories
 | `--page-size <n>` | 每页条数，默认 9，上限 24 |
 | `--json` | 输出 `{ items, total, page, pageSize, totalPages }` |
 
-`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, entitled, favorited, progress, inProgress }`。
+`items` 每项（`LearnCourseCard`）：`{ id, title, slug, summary, coverUrl, lessonCount, categories, instructorId, instructorName, accessType, priceCredits, entitled, favorited, progress, inProgress }`。
 - `categories`：多分类标签 `{ id, name, slug }[]`（至少一个；学员端叫「方向」）。
-- `accessType`：三档——`public`（公开，游客可看）、`login`（登录可见）、`paid`（付费：要登录且开通后才能学；学员申请、管理员审核，暂不接支付）。
+- `accessType`：三档——`public`（公开，游客可看）、`login`（登录可见）、`paid`（付费：要登录且开通后才能学；配了 `priceCredits` 可用个人积分自助开通，也支持申请审核）。
+- `priceCredits`：付费课自助开通所需个人积分（正整数），`null` 表示暂不支持积分购买。非付费课恒为 `null`。
 - `entitled`：付费课且当前账号已开通为 `true`，其余都是 `false`。卡片要不要挂「付费」锁看它：`paid && !entitled`。
 - `favorited`：当前账号收藏了这门课为 `true`；未登录永远是 `false`。
 - `progress`：未登录或无记录为 `null`，否则 `{ completed, total, lastLessonNo }`（`lastLessonNo` 是上次学到的是第几课时，没有记录为 `null`）。
@@ -88,7 +89,7 @@ ech learn courses --page 2 --page-size 9 --json
 | `<slug>` | 课程地址（小写字母、数字、中划线） |
 | `--json` | 输出 `LearnCourseDetail` |
 
-`LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, categories, series, instructor, lessonCount, inProgress, accessible, favorited, accessRequest, outline, progress }`
+`LearnCourseDetail`：`{ id, title, slug, summary, coverUrl, accessType, priceCredits, categories, series, instructor, lessonCount, inProgress, accessible, favorited, accessRequest, outline, progress }`
 - `categories`：多方向标签；`series`：所属已发布系列 `{ id, title, slug }[]`。
 - `accessible`：当前访客能不能学；`login` 课未登录、`paid` 课未登录或没开通时为 `false`。
 - `favorited`：当前账号是否收藏；`accessRequest`：付费课的申请状态 `null` 或 `{ status, requestedAt, reviewNote }`——`pending` 审核中、`declined` 未通过（`reviewNote` 是管理员给的理由，没填为 `null`）；已开通、没申请过、被撤销后都是 `null`。
@@ -164,13 +165,26 @@ ech learn courses --page 2 --page-size 9 --json
 - 不是付费课报 400「这门课不是付费课程，不需要开通」；已开通报 400「这门课你已经开通了」。
 - 审核结果看 `ech learn my-courses`：已开通、审核中、未通过（带管理员给的理由）。
 
+### `ech learn buy <slug>`
+
+用**我的个人积分**自助开通付费课（需要登录；强制扣 `personal_owner_user_id = userId` 个人积分池，完全忽略当前组织 `X-Org-Id`）。权益立即归个人账号。
+
+| 参数 | 说明 |
+|---|---|
+| `<slug>` | 课程地址；须为已发布付费课且配置了 `priceCredits > 0` |
+| `--json` | 输出 `LearnPurchaseResult` |
+
+返回 `{ courseId, courseSlug, courseTitle, accessType, entitled, priceCredits, balanceAfter, refId, grantedAt }`。
+- 扣费幂等：单号 `learn:course:<userId>:<courseId>`，之后每一笔是它加 `:g:<第几次>`；重复提交只扣一次，扣了款但没开通成功会自动退回。`priceCredits` 是这笔实际扣的积分（接着补完上一次没写完的开通时，可能是当时的价格）。
+- 余额不足报 409「积分不足」；未配置积分价报 400「这门课暂不支持用积分自助开通」；已开通报 400「这门课你已经开通了」。
+
 ### `ech learn my-courses`
 
 我的课程，三组分开显示（对应学习站「我的课程」的三个页签）；`--json` 输出 `LearnMyCoursesPayload`。未登录时三组都是空数组。
 
 `LearnMyCoursesPayload`：`{ items, access, favorites }`
 - `items`（学习记录）：`{ course, progress, lastViewedAt, lastLessonTitle }[]`，学过的课按最近学习倒序。被撤销开通的付费课也留在里面（进度没丢）：输出标「付费课，现在没有开通」，不给「接着学」，改提示 `ech learn apply`。
-- `access`（已开通的付费课）：`{ course, progress, status, grantedAt, requestedAt, reviewNote }[]`——`status` 为 `granted`（已开通）、`pending`（审核中）、`declined`（未通过，`reviewNote` 是管理员给的理由；其余状态都是 `null`——手动开通时管理员填的说明是内部备注，不给学员）；已开通的排最前，然后是审核中、未通过。只列现在仍是付费档的已发布课程。
+- `access`（已开通的付费课）：`{ course, progress, status, source, creditsSpent, grantedAt, requestedAt, reviewNote }[]`——`status` 为 `granted`（已开通）、`pending`（审核中）、`declined`（未通过，`reviewNote` 是管理员给的理由；其余状态都是 `null`——手动开通时管理员填的说明是内部备注，不给学员）；`source` 为 `request` / `admin` / `purchase`（个人积分开通时 `creditsSpent` 为实付积分数）。已开通的排最前，然后是审核中、未通过。只列现在仍是付费档的已发布课程。
 - `favorites`（收藏）：`{ course, progress, favoritedAt }[]`，按收藏时间倒序；不按权限过滤，没开通的付费课收藏了也在。
 - `course` 都是 `LearnCourseCard`，`progress` 是 `LearnProgressState`（没学过为 `null`）。
 
@@ -213,5 +227,7 @@ ech learn courses --page 2 --page-size 9 --json
 - `POST /api/learn/progress/merge`（需登录；学习站把本机的匿名进度并进账号，命令行没有对应子命令）
 - `PUT /api/learn/courses/:slug/favorite`，JSON `{ "favorited": true | false }`（需登录；幂等）
 - `POST /api/learn/courses/:slug/access-request`，JSON `{ "note": "选填" }`（需登录；对付费课申请开通）
+- `POST /api/learn/courses/:slug/purchase`（需登录；强制扣个人积分池，忽略 `X-Org-Id`）
+- `GET /api/me/credits?page=1&pageSize=1`（需登录；查个人积分余额与流水，忽略 `X-Org-Id`）
 
 返回统一信封 `{ ok: true, data }` 或 `{ ok: false, code, message }`。
