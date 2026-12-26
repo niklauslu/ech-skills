@@ -183,7 +183,7 @@ ech learn courses --page 2 --page-size 9 --json
 我的课程，三组分开显示（对应学习站「我的课程」的三个页签）；`--json` 输出 `LearnMyCoursesPayload`。未登录时三组都是空数组。
 
 `LearnMyCoursesPayload`：`{ items, access, favorites }`
-- `items`（学习记录）：`{ course, progress, lastViewedAt, lastLessonTitle }[]`，学过的课按最近学习倒序。被撤销开通的付费课也留在里面（进度没丢）：输出标「付费课，现在没有开通」，不给「接着学」，改提示 `ech learn apply`。
+- `items`（学习记录）：`{ course, progress, lastViewedAt, lastLessonTitle }[]`，学过的课按最近学习倒序。被撤销开通的付费课也留在里面（进度没丢）：输出标「付费课，现在没有开通」，不给「接着学」，改提示开通方式（配了积分价的课给出 `ech learn buy <slug>`，也可以 `ech learn apply <slug>`）。
 - `access`（已开通的付费课）：`{ course, progress, status, source, creditsSpent, grantedAt, requestedAt, reviewNote }[]`——`status` 为 `granted`（已开通）、`pending`（审核中）、`declined`（未通过，`reviewNote` 是管理员给的理由；其余状态都是 `null`——手动开通时管理员填的说明是内部备注，不给学员）；`source` 为 `request` / `admin` / `purchase`（个人积分开通时 `creditsSpent` 为实付积分数）。已开通的排最前，然后是审核中、未通过。只列现在仍是付费档的已发布课程。
 - `favorites`（收藏）：`{ course, progress, favoritedAt }[]`，按收藏时间倒序；不按权限过滤，没开通的付费课收藏了也在。
 - `course` 都是 `LearnCourseCard`，`progress` 是 `LearnProgressState`（没学过为 `null`）。
