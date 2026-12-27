@@ -124,6 +124,11 @@
 - `--format json` / `--json`：输出 `RadarAsset`（`schemaVersion: "1"`）
 - `--out <dir>`：保存 `radar-asset-<shortId>.json` 与 `.md` 到指定目录
 
+## 行业目录与积分开通/续费/升级
+
+- `ech radar industries`：列出全部启用行业、开通状态、有效期与可用价格档位（`plans[]`）。
+- `ech radar buy <slug> [--plan <code|id>] --expected-price <积分>`：支持按 `planCode` 或 `planId` 选择档位；未传 `--plan` 时回退至启用的永久买断档位。返回结果含 `action`（`purchase` / `renew` / `upgrade`）、档位快照与 `expiresAt`。
+
 ## `ech radar open`
 
 在浏览器打开容易雷达网页（不调后端接口）。

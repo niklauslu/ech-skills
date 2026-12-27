@@ -72,4 +72,4 @@ description: 「容易获客」线索采集技能（prospect.davincat.com）：�
 npx @niklauslu/ech-cli skill install --prospect
 ```
 
-<!-- skill-version: 0.23.0 -->
+<!-- skill-version: 0.24.0 -->

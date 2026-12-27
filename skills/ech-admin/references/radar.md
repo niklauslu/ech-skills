@@ -33,7 +33,13 @@ ech admin radar runs                                   # 看每轮抓了多少�
 - `industry add --slug ai --name "AI 业界" --keywords "AI,大模型,OpenAI,智能体" [--tags "大模型,产品发布"] [--prompt-override-file <文件>] [--disabled]`：关键词和标签都逗号分开。**只含英文数字的关键词按整词、不分大小写匹配**（`AI` 不会命中 said），带中文等的按包含。标签每个不超过 20 个字，每个行业最多 50 个。`--prompt-override-file` 给这个行业配专属选稿/打分标准（留空沿用全局提示词）。
 - `industry update <id> [--slug] [--name] [--keywords] [--tags] [--prompt-override-file <文件>] [--enabled|--disabled]`：`--tags ""` 清空标签词表，传空文件给 `--prompt-override-file` 恢复沿用全局提示词。改标识时，条目上的行业归属跟着改。
 - `industry remove <id>`：还有来源关联着时拒删，先改来源。
-- **行业开通台账**：后台「开通管理」支持申请审核、人工开通、延期与撤销；用户通过个人积分自助开通的记录来源为 `credits`（积分开通），列表与详情抽屉会显示实付积分（`creditsSpent`）与流水单号（`ledgerRefId`）。
+- **行业开通台账**：后台「开通管理」支持申请审核、人工开通、延期与撤销；用户通过个人积分自助开通/续费/升级的记录来源为 `credits`（积分开通），列表与详情抽屉会显示开通形式（档位快照）、实付积分（`creditsSpent`）与流水单号（`ledgerRefId`），并可通过 `历史` 抽屉查看追加式历史流水。
+- **价格档位（`plan`）**：
+  - `ech admin radar plan list <industryId>`：列出某行业全部档位。
+  - `ech admin radar plan add <industryId> --code <code> --name <名称> --price <积分> [--days <天数>] [--original-price <原价>] [--badge <角标>] [--sort <排序>] [--disabled]`：留空 `--days` 表示永久买断。
+  - `ech admin radar plan update <planId> [--name] [--price] [--days] [--original-price] [--badge] [--sort] [--enabled|--disabled]`：局部修改，已发生的快照不受后续调价影响。
+  - `ech admin radar plan delete <planId>`：仅允许删除未被开通记录或历史流水引用的档位；已被引用请改用 `--disabled` 停用。
+- **开通历史流水（`access events`）**：`ech admin radar access events <recordId>` 查看追加式历史流水。
 
 ## 来源（`source`）
 

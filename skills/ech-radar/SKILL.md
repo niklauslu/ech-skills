@@ -19,9 +19,9 @@ description: 「容易创造 · 容易雷达」按行业看 AI 热点（ech rada
 
 1. **确认命令**：运行 `ech radar …`；本机没装时把 `ech` 换成 `npx @niklauslu/ech-cli`。先 `ech auth login`（客户账号，设备码确认）。
 2. **查行业与开通付费行业**：
-   - `ech radar industries`：列出全部启用行业、当前开通状态（公开 / 已开通 / 待审核 / 已到期 / 未通过 / 已撤销 / 未开通）与积分价格。
+   - `ech radar industries`：列出全部启用行业、当前开通状态（公开 / 已开通 / 待审核 / 已到期 / 未通过 / 已撤销 / 未开通）、有效期与可选价格档位（`code: 名称 价格/周期`）。
    - `ech radar apply <slug> [--note "..."]`：提交付费行业开通申请，等待管理员审核。
-   - `ech radar buy <slug> --expected-price <积分>`：使用**本人个人积分池**自助开通付费行业（**必须先向用户确认价格再传入 `--expected-price`**，服务端价格变动会 409 拦截；忽略 `X-Org-Id`；**开通后积分不支持退回**）。
+   - `ech radar buy <slug> [--plan <code|id>] --expected-price <积分>`：使用**本人个人积分池**自助开通、续费或升级付费行业（**必须先向用户确认档位和价格再传入 `--expected-price`**，服务端价格变动会 409 拦截；忽略 `X-Org-Id`；**扣费后积分不支持退回**）。
 3. **看大盘**：`ech radar overview` 输出雷达开关、上一轮扫描时间、最近 24 小时三档各几条、各行业、各话题标签与各来源的条数。
 4. **找热点**：
    - 默认按分数排、最近 24 小时：`ech radar list`
@@ -55,4 +55,4 @@ npx @niklauslu/ech-cli skill install --radar   # 或重跑 npx skills add niklau
 
 装完重启会话加载新版。
 
-<!-- skill-version: 0.23.0 -->
+<!-- skill-version: 0.24.0 -->
