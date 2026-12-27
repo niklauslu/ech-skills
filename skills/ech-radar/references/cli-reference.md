@@ -108,6 +108,14 @@
 | 很多条「未评」 | 先看是不是老条目：出现时间比评分窗口（默认 48 小时）早的不会再评。新条目也一直未评，才是模型没配好或一直调用失败，让运营看 `ech admin radar model test` 与 `runs` |
 | 按标签筛不出来 | 标签要和 `overview` 里 `tagCounts` 的写法完全一致；那里是空的说明模型还没评出新条目，或运营还没给行业配标签词表 |
 
+## `ech radar asset <id>`
+
+导出单条热点的 Agent 信息素材包（含标题、摘要、评分理由、标签、地点、讨论观点、同题来源、`coverUrl`、配套画面提示与建议剪辑脚本提示词）。
+
+- `ech radar asset <id>`：输出可读 Markdown（默认）
+- `--format json` / `--json`：输出 `RadarAsset`（`schemaVersion: "1"`）
+- `--out <dir>`：保存 `radar-asset-<shortId>.json` 与 `.md` 到指定目录
+
 ## `ech radar open`
 
 在浏览器打开容易雷达网页（不调后端接口）。
@@ -115,5 +123,6 @@
 - `ech radar open`：打开地图首页（`prod` 为 `https://radar.davincat.com/`，`local` 为 `http://localhost:27811/`）
 - `ech radar open --tab map|list|briefs`：打开对应视图（非法值报错退出）
 - `ech radar open --industry <slug>`：打开指定行业页 `/industry/<slug>`
+- `ech radar open --item <id>`：打开单条新闻媒体模式 `/studio?item=<id>`
 - `--site <url>`：手动指定雷达站地址（未知环境必传）
 - `--url-only`：只打印地址，不打开浏览器
