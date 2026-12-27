@@ -44,7 +44,7 @@ description: 「容易获客」线索采集技能（prospect.davincat.com）：�
    ```bash
    ech prospect run finish <runId>
    ```
-   `finish` 接口秒回 `ingested`，AI 判断在云端异步执行。可用 `ech prospect opp list` 查看结果，或 `ech prospect open --tab opportunities` 打开工作台。
+   `finish` 接口秒回 `ingested`，AI 判断在云端异步执行（`sweep()` 会自动补评滞留轮次并回收超时租约）。可用 `ech prospect opp list` 查看结果、`ech prospect brief --days 7` 查看漏斗简报，或 `ech prospect open <goalId|oppId>` 直达工作台详情页。
 
 ## 红线（违反会导致账号出事或数据作废）
 
@@ -72,4 +72,4 @@ description: 「容易获客」线索采集技能（prospect.davincat.com）：�
 npx @niklauslu/ech-cli skill install --prospect
 ```
 
-<!-- skill-version: 0.20.0 -->
+<!-- skill-version: 0.21.0 -->
