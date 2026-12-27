@@ -63,6 +63,14 @@
 | `--industry <slug>` | 行业标识，默认 `ai` |
 | `--json` | 输出 `RadarBrief` 或 `RadarBrief[]` |
 
+### `ech radar brief asset <id>`
+
+导出指定每日简报的 Agent 信息素材包（含简报标题、摘要、正文、重点动态、当日该行业高分条目与地理坐标、配套套图/快闪提示与建议剪辑脚本提示词）。
+
+- `ech radar brief asset <id>`：输出可读 Markdown（默认）
+- `--format json` / `--json`：输出 `RadarBriefAsset`（`schemaVersion: "1"`）
+- `--out <dir>`：保存 `radar-brief-asset-<shortId>.json` 与 `.md` 到指定目录
+
 ## 条目字段（`RadarItem`）
 
 ```jsonc
@@ -124,5 +132,6 @@
 - `ech radar open --tab map|list|briefs`：打开对应视图（非法值报错退出）
 - `ech radar open --industry <slug>`：打开指定行业页 `/industry/<slug>`
 - `ech radar open --item <id>`：打开单条新闻媒体模式 `/studio?item=<id>`
+- `ech radar open --brief <id>`：打开每日简报媒体模式 `/studio?brief=<id>`
 - `--site <url>`：手动指定雷达站地址（未知环境必传）
 - `--url-only`：只打印地址，不打开浏览器
