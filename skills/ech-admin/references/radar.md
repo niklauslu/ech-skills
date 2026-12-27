@@ -33,6 +33,7 @@ ech admin radar runs                                   # 看每轮抓了多少�
 - `industry add --slug ai --name "AI 业界" --keywords "AI,大模型,OpenAI,智能体" [--tags "大模型,产品发布"] [--prompt-override-file <文件>] [--disabled]`：关键词和标签都逗号分开。**只含英文数字的关键词按整词、不分大小写匹配**（`AI` 不会命中 said），带中文等的按包含。标签每个不超过 20 个字，每个行业最多 50 个。`--prompt-override-file` 给这个行业配专属选稿/打分标准（留空沿用全局提示词）。
 - `industry update <id> [--slug] [--name] [--keywords] [--tags] [--prompt-override-file <文件>] [--enabled|--disabled]`：`--tags ""` 清空标签词表，传空文件给 `--prompt-override-file` 恢复沿用全局提示词。改标识时，条目上的行业归属跟着改。
 - `industry remove <id>`：还有来源关联着时拒删，先改来源。
+- **行业开通台账**：后台「开通管理」支持申请审核、人工开通、延期与撤销；用户通过个人积分自助开通的记录来源为 `credits`（积分开通），列表与详情抽屉会显示实付积分（`creditsSpent`）与流水单号（`ledgerRefId`）。
 
 ## 来源（`source`）
 
